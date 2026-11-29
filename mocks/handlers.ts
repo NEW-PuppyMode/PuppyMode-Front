@@ -12,6 +12,7 @@ import {
   goalRenewalYesterdayHandlers,
 } from './api/goalRenewal';
 import { homeErrorHandlers } from './api/homeError';
+import { levelUpHandlers } from './api/levelUp';
 import { onboardingHandlers } from './api/onboarding';
 import { puppyHandlers } from './api/puppy';
 
@@ -32,6 +33,8 @@ import { puppyHandlers } from './api/puppy';
  * - homeError: 홈 데이터 조회 실패 → 에러 화면 → 다시 시도로 복구 (mocks/api/homeError.ts)
  * - onboarding: 검사만 마친 사용자의 최초 온보딩 (강아지 이름 → 내 이름 → 목표 → 홈)
  *   (mocks/api/onboarding.ts)
+ * - levelUp: 레벨 9, 50%에서 음주 기록 1번마다 경험치 40% → 경험치 바 애니메이션,
+ *   레벨업·진화 연출 (mocks/api/levelUp.ts)
  */
 const scenarios = {
   goalRenewal: [...goalRenewalHandlers, goalRenewalReportHandler('NO_GOAL')],
@@ -53,6 +56,7 @@ const scenarios = {
   calendarAchievement: calendarAchievementHandlers,
   homeError: homeErrorHandlers,
   onboarding: onboardingHandlers,
+  levelUp: levelUpHandlers,
 };
 
 const scenario = process.env.EXPO_PUBLIC_MOCK_SCENARIO as
