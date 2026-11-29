@@ -13,6 +13,12 @@ import {
 } from './api/goalRenewal';
 import { homeErrorHandlers } from './api/homeError';
 import { levelUpHandlers } from './api/levelUp';
+import {
+  socialEmptyHandlers,
+  socialHandlers,
+  socialNoCheersHandlers,
+  socialRequestsOnlyHandlers,
+} from './api/social';
 import { onboardingHandlers } from './api/onboarding';
 import { puppyHandlers } from './api/puppy';
 
@@ -35,6 +41,8 @@ import { puppyHandlers } from './api/puppy';
  *   (mocks/api/onboarding.ts)
  * - levelUp: 레벨 9, 50%에서 음주 기록 1번마다 경험치 40% → 경험치 바 애니메이션,
  *   레벨업·진화 연출 (mocks/api/levelUp.ts)
+ * - social: 친구·요청·받은 응원·차단·신고·친구 코드 입력의 모든 경우 (mocks/api/social.ts)
+ * - socialEmpty / socialRequestsOnly / socialNoCheers: 소셜 빈 화면 확인용
  */
 const scenarios = {
   goalRenewal: [...goalRenewalHandlers, goalRenewalReportHandler('NO_GOAL')],
@@ -57,6 +65,10 @@ const scenarios = {
   homeError: homeErrorHandlers,
   onboarding: onboardingHandlers,
   levelUp: levelUpHandlers,
+  social: socialHandlers,
+  socialEmpty: socialEmptyHandlers,
+  socialRequestsOnly: socialRequestsOnlyHandlers,
+  socialNoCheers: socialNoCheersHandlers,
 };
 
 const scenario = process.env.EXPO_PUBLIC_MOCK_SCENARIO as
