@@ -6,9 +6,8 @@ import MessageIcon from '@/assets/icons/home/ic_message.svg';
 import { EvolvingPuppy } from '@/components/page/home/EvolvingPuppy';
 import { IconButton } from '@/components/page/home/IconButton';
 import { LevelUpBadge } from '@/components/page/home/LevelUpBadge';
-import { ProgressCard } from '@/components/page/home/ProgressCard';
 import { SpeechBubble } from '@/components/page/home/SpeechBubble';
-import { TopBar } from '@/components/page/home/TopBar';
+import { HomeStatusCard, TopBar } from '@/components/page/home/TopBar';
 import { CoachTooltip } from '@/components/page/tutorial/CoachTooltip';
 import { TutorialFinishCard } from '@/components/page/tutorial/TutorialFinishCard';
 import {
@@ -349,10 +348,10 @@ export default function TutorialScreen() {
       );
     }
     if (step === 5) {
-      // 카드만 복제한다. 캘린더·설정 아이콘은 딤 아래에 남는다.
+      // 상단 카드를 통째로 복제한다. (친구·캘린더·설정 아이콘도 카드 안에 있다)
       return (
         <View pointerEvents='none' style={{ flex: 1 }}>
-          <ProgressCard
+          <HomeStatusCard
             level={displayedLevel}
             puppyName={puppyName}
             percent={displayedPercent}
@@ -427,7 +426,7 @@ export default function TutorialScreen() {
         {/* ===== 상단 진행 바 =====
             SafeAreaView가 items-center라 래퍼에 w-full이 없으면 TopBar가 콘텐츠 폭으로
             줄어들어 레벨 카드가 찌그러진다. w-full을 반드시 유지할 것.
-            튜토리얼 중 캘린더/설정으로 빠져나가지 못하도록 탭을 막는다. */}
+            튜토리얼 중 친구/캘린더/설정으로 빠져나가지 못하도록 탭을 막는다. */}
         <View ref={topBarRef} collapsable={false} className='w-full'>
           <View pointerEvents='none'>
             <TopBar
@@ -435,7 +434,7 @@ export default function TutorialScreen() {
               puppyName={puppyName}
               percent={displayedPercent}
               levelUpEvent={levelUpEvent}
-              onCardLayout={(e) => {
+              onLayout={(e) => {
                 const { x, y, width, height } = e.nativeEvent.layout;
                 setCardLayout((prev) =>
                   prev &&

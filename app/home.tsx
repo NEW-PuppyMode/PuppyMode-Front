@@ -30,13 +30,14 @@ import { useRenameUserMutation } from '@/hooks/mutations/useRenameUserMutation';
 import { useIsRecordedQuery } from '@/hooks/queries/useIsRecordedQuery';
 import { usePuppyInfoQuery } from '@/hooks/queries/usePuppyInfoQuery';
 import { useRecentGoalQuery } from '@/hooks/queries/useRecentGoalQuery';
+import { useSocialSummaryQuery } from '@/hooks/queries/useSocialQuery';
 import { useVersionCheckQuery } from '@/hooks/queries/useVersionCheckQuery';
 import { logEvent } from '@/utils/analytics';
 import { maxDaysInMonth } from '@/utils/dateUtils';
 import { hideSplash } from '@/utils/splash';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { throttle } from 'lodash';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   ImageBackground,
@@ -71,6 +72,16 @@ export default function HomeScreen() {
   const { data: isRecorded } = useIsRecordedQuery();
   const { data: recentGoal } = useRecentGoalQuery();
   const { data: versionData } = useVersionCheckQuery();
+  const { data: socialSummary, refetch: refetchSocialSummary } =
+    useSocialSummaryQuery();
+
+  // 친구 화면 등에서 돌아올 때 빨간 점을 최신으로 맞춘다. 홈은 스택 아래에 계속 떠 있어서
+  // 다시 그려지지 않으므로, 화면에 다시 보일 때마다 직접 불러와야 한다.
+  useFocusEffect(
+    useCallback(() => {
+      refetchSocialSummary();
+    }, [refetchSocialSummary]),
+  );
 
   // 레벨업 감지 (puppyLevel 변화를 추적)
   const levelUpEvent = useLevelUpDetector(puppyInfo?.puppyLevel);
@@ -459,6 +470,7 @@ export default function HomeScreen() {
           puppyName={puppyName ?? ''}
           percent={percent}
           levelUpEvent={levelUpEvent}
+          hasFriendBadge={socialSummary?.hasBadge ?? false}
         />
 
         <ThemedView className='flex-1 w-full h-full px-4 bg-transparent'>
