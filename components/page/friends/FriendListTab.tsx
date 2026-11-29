@@ -22,6 +22,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Props {
   /** 친구 초대하기 버튼 (친구가 한 명도 없을 때) */
@@ -53,6 +54,10 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
   const requestsQuery = useReceivedFriendRequestsQuery();
   const { mutate: accept } = useAcceptFriendRequestMutation();
   const { mutate: reject } = useRejectFriendRequestMutation();
+  // 화면이 아래쪽 안전 영역을 비워두지 않으므로(edges에 bottom 없음), 마지막 항목이
+  // 내비게이션 바에 가리지 않게 목록 끝에 그만큼 여백을 더한다. (설정 화면과 같은 방식)
+  const { bottom: bottomInset } = useSafeAreaInsets();
+  const bottomPadding = { paddingBottom: bottomInset + 40 };
 
   const friends = friendsQuery.data?.friends ?? [];
   const requests = requestsQuery.data?.requests ?? [];
@@ -90,7 +95,7 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
   if (friends.length === 0 && requests.length === 0) {
     return (
       <ScrollView
-        contentContainerStyle={styles.center}
+        contentContainerStyle={[styles.center, bottomPadding]}
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={refetchAll} />
         }
@@ -115,7 +120,7 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, bottomPadding]}
       refreshControl={
         <RefreshControl refreshing={isRefreshing} onRefresh={refetchAll} />
       }
@@ -213,7 +218,6 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 28,
-    paddingBottom: 40,
   },
   section: {
     rowGap: 8,
