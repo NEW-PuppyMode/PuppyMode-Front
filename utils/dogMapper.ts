@@ -111,6 +111,23 @@ export const getCalendarDogImage = (
     : calendarDogImages[breedKey].sober;
 };
 
+/**
+ * 친구 목록·받은 요청·받은 응원의 프로필 이미지. 캘린더의 sober(초록 배경) 이미지를 쓴다.
+ * puppyType enum 전체 목록이 확정되지 않아 이름에 견종이 들어 있는지로 판단하고,
+ * 모르는 값이면 비숑으로 보여준다. (예: 'WELSH_CORGI'와 'WELSHCORGI' 모두 코기)
+ */
+export const getProfileDogImage = (
+  puppyType: string | null | undefined,
+): ImageSourcePropType => {
+  const type = (puppyType ?? '').toUpperCase();
+  let breedKey: keyof typeof calendarDogImages = 'bichon';
+  if (type.includes('CORGI')) breedKey = 'welshcorgi';
+  else if (type.includes('SHIBA') || type.includes('SIBA')) breedKey = 'siba';
+  else if (type.includes('POODLE')) breedKey = 'poodle';
+
+  return calendarDogImages[breedKey].sober;
+};
+
 type ReactionState = 'normal' | 'angry' | 'heart';
 
 type GrowthKey = 'growth1' | 'growth2' | 'growth3';

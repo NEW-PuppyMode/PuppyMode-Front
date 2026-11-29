@@ -9,4 +9,8 @@ export const QUERY_KEYS = {
   report: (year: number, month: number) => ['report', year, month] as const,
   versionCheck: ['versionCheck'] as const,
   notificationSetting: ['notificationSetting'] as const,
+  socialSummary: ['social', 'summary'] as const,
+  friends: ['social', 'friends'] as const,
+  receivedFriendRequests: ['social', 'receivedFriendRequests'] as const,
+  receivedCheers: ['social', 'receivedCheers'] as const,
 };
