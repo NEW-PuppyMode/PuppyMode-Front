@@ -1,0 +1,172 @@
+import type { ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  type ImageSourcePropType,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// 친구 화면의 두 탭(친구 목록·받은 응원)이 같이 쓰는 로딩·에러·빈 화면
+
+export function LoadingView() {
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator color='#0FD380' />
+    </View>
+  );
+}
+
+export function ErrorView({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <View style={styles.center}>
+      <Text style={styles.description}>{message}</Text>
+      <TouchableOpacity style={styles.retryButton} onPress={onRetry}>
+        <Text style={styles.retryLabel}>다시 시도</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+interface EmptyStateProps {
+  image: ImageSourcePropType;
+  title: string;
+  description: string;
+  /** 있으면 아래에 초록 버튼을 띄운다 (예: 친구 초대하기) */
+  action?: { label: string; onPress?: () => void };
+  refreshing: boolean;
+  onRefresh: () => void;
+}
+
+/** 일러스트 + 제목 + 설명 (+ 버튼). 아래로 당겨 새로고침할 수 있다. */
+export function EmptyState({
+  image,
+  title,
+  description,
+  action,
+  refreshing,
+  onRefresh,
+}: EmptyStateProps) {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <ScrollView
+      contentContainerStyle={[styles.center, { paddingBottom: bottom + 60 }]}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    >
+      <Image source={image} style={styles.image} />
+      <View style={styles.texts}>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.description}>{description}</Text>
+      </View>
+      {action && (
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={action.onPress}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.actionLabel}>{action.label}</Text>
+        </TouchableOpacity>
+      )}
+    </ScrollView>
+  );
+}
+
+/** 목록 화면용 ScrollView. 아래로 당겨 새로고침 + 하단 안전 영역 여백. */
+export function RefreshableList({
+  refreshing,
+  onRefresh,
+  children,
+}: {
+  refreshing: boolean;
+  onRefresh: () => void;
+  children: ReactNode;
+}) {
+  // 화면이 아래쪽 안전 영역을 비워두지 않으므로(edges에 bottom 없음), 마지막 항목이
+  // 내비게이션 바에 가리지 않게 목록 끝에 그만큼 여백을 더한다. (설정 화면과 같은 방식)
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <ScrollView
+      contentContainerStyle={[styles.list, { paddingBottom: bottom + 40 }]}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: {
+    paddingHorizontal: 16,
+    paddingTop: 28,
+  },
+  center: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingBottom: 60,
+  },
+  image: {
+    width: 100,
+    height: 100,
+  },
+  texts: {
+    alignItems: 'center',
+    rowGap: 8,
+    marginTop: 20,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '600',
+    letterSpacing: -0.54,
+    color: '#555555',
+  },
+  description: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '400',
+    color: '#777777',
+    textAlign: 'center',
+  },
+  actionButton: {
+    marginTop: 20,
+    paddingHorizontal: 28,
+    paddingVertical: 12,
+    borderRadius: 8,
+    backgroundColor: '#0FD380',
+  },
+  actionLabel: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '500',
+    color: '#FFFFFF',
+  },
+  retryButton: {
+    marginTop: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  retryLabel: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '500',
+    color: '#555555',
+  },
+});

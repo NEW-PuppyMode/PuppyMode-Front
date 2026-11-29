@@ -13,14 +13,14 @@ import {
 } from './api/goalRenewal';
 import { homeErrorHandlers } from './api/homeError';
 import { levelUpHandlers } from './api/levelUp';
+import { onboardingHandlers } from './api/onboarding';
+import { puppyHandlers } from './api/puppy';
 import {
   socialEmptyHandlers,
   socialHandlers,
   socialNoCheersHandlers,
   socialRequestsOnlyHandlers,
 } from './api/social';
-import { onboardingHandlers } from './api/onboarding';
-import { puppyHandlers } from './api/puppy';
 
 /**
  * 특정 상황을 재현하는 목 묶음. .env의 EXPO_PUBLIC_MOCK_SCENARIO로 고른다.

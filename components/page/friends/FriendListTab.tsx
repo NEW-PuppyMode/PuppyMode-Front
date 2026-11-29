@@ -2,6 +2,12 @@ import EmptyFriendsImage from '@/assets/images/friends/empty_friends.png';
 import { FriendRow } from '@/components/page/friends/FriendRow';
 import { PillButton } from '@/components/page/friends/PillButton';
 import {
+  EmptyState,
+  ErrorView,
+  LoadingView,
+  RefreshableList,
+} from '@/components/page/friends/StateViews';
+import {
   useAcceptFriendRequestMutation,
   useRejectFriendRequestMutation,
 } from '@/hooks/mutations/useSocialMutation';
@@ -11,18 +17,7 @@ import {
 } from '@/hooks/queries/useSocialQuery';
 import type { DrinkStatus, Friend } from '@/types/models/social';
 import { withSubjectParticle } from '@/utils/korean';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   /** 친구 초대하기 버튼 (친구가 한 명도 없을 때) */
@@ -54,10 +49,6 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
   const requestsQuery = useReceivedFriendRequestsQuery();
   const { mutate: accept } = useAcceptFriendRequestMutation();
   const { mutate: reject } = useRejectFriendRequestMutation();
-  // 화면이 아래쪽 안전 영역을 비워두지 않으므로(edges에 bottom 없음), 마지막 항목이
-  // 내비게이션 바에 가리지 않게 목록 끝에 그만큼 여백을 더한다. (설정 화면과 같은 방식)
-  const { bottom: bottomInset } = useSafeAreaInsets();
-  const bottomPadding = { paddingBottom: bottomInset + 40 };
 
   const friends = friendsQuery.data?.friends ?? [];
   const requests = requestsQuery.data?.requests ?? [];
@@ -72,59 +63,30 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
     requestsQuery.refetch();
   };
 
-  if (isLoading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color='#0FD380' />
-      </View>
-    );
-  }
+  if (isLoading) return <LoadingView />;
 
   if (isError) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.emptyDescription}>친구 목록을 불러오지 못했어요</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={refetchAll}>
-          <Text style={styles.retryLabel}>다시 시도</Text>
-        </TouchableOpacity>
-      </View>
+      <ErrorView message='친구 목록을 불러오지 못했어요' onRetry={refetchAll} />
     );
   }
 
   // 받은 요청도 친구도 없을 때: 친구 초대 안내
   if (friends.length === 0 && requests.length === 0) {
     return (
-      <ScrollView
-        contentContainerStyle={[styles.center, bottomPadding]}
-        refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={refetchAll} />
-        }
-      >
-        <Image source={EmptyFriendsImage} style={styles.emptyImage} />
-        <View style={styles.emptyTexts}>
-          <Text style={styles.emptyTitle}>아직 함께하는 친구가 없어요</Text>
-          <Text style={styles.emptyDescription}>
-            친구를 초대하고 서로 응원해봐요
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={styles.inviteButton}
-          onPress={onPressInvite}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.inviteLabel}>친구 초대하기</Text>
-        </TouchableOpacity>
-      </ScrollView>
+      <EmptyState
+        image={EmptyFriendsImage}
+        title='아직 함께하는 친구가 없어요'
+        description='친구를 초대하고 서로 응원해봐요'
+        action={{ label: '친구 초대하기', onPress: onPressInvite }}
+        refreshing={isRefreshing}
+        onRefresh={refetchAll}
+      />
     );
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={[styles.content, bottomPadding]}
-      refreshControl={
-        <RefreshControl refreshing={isRefreshing} onRefresh={refetchAll} />
-      }
-    >
+    <RefreshableList refreshing={isRefreshing} onRefresh={refetchAll}>
       {/* 받은 요청: 없으면 섹션과 구분선을 통째로 숨긴다. */}
       {requests.length > 0 && (
         <>
@@ -167,9 +129,7 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
         <SectionTitle title='내 친구' count={friends.length} />
         {friends.length === 0 ? (
           <View style={styles.emptyHint}>
-            <Text style={styles.emptyDescription}>
-              요청을 수락하면 친구가 돼요
-            </Text>
+            <Text style={styles.emptyHintText}>요청을 수락하면 친구가 돼요</Text>
           </View>
         ) : (
           <View style={styles.list}>
@@ -199,7 +159,7 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
           </View>
         )}
       </View>
-    </ScrollView>
+    </RefreshableList>
   );
 }
 
@@ -215,10 +175,6 @@ function SectionTitle({ title, count }: { title: string; count: number }) {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    paddingHorizontal: 16,
-    paddingTop: 28,
-  },
   section: {
     rowGap: 8,
   },
@@ -253,59 +209,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#F8F8F8',
   },
-  center: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 60,
-  },
-  emptyImage: {
-    width: 100,
-    height: 100,
-  },
-  emptyTexts: {
-    alignItems: 'center',
-    rowGap: 8,
-    marginTop: 20,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    letterSpacing: -0.54,
-    color: '#555555',
-  },
-  emptyDescription: {
+  emptyHintText: {
     fontSize: 14,
     lineHeight: 22,
     fontWeight: '400',
     color: '#777777',
-    textAlign: 'center',
-  },
-  inviteButton: {
-    marginTop: 20,
-    paddingHorizontal: 28,
-    paddingVertical: 12,
-    borderRadius: 8,
-    backgroundColor: '#0FD380',
-  },
-  inviteLabel: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '500',
-    color: '#FFFFFF',
-  },
-  retryButton: {
-    marginTop: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-  },
-  retryLabel: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: '500',
-    color: '#555555',
   },
 });

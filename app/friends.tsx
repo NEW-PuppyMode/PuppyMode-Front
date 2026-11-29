@@ -1,5 +1,6 @@
 import { FriendListTab } from '@/components/page/friends/FriendListTab';
 import { FriendsHeader } from '@/components/page/friends/FriendsHeader';
+import { ReceivedCheersTab } from '@/components/page/friends/ReceivedCheersTab';
 import {
   FriendsTabs,
   type FriendsTabKey,
@@ -33,7 +34,9 @@ export default function FriendsScreen() {
             onPressInvite={openAddFriend}
             onPressCheer={openCheer}
           />
-        ) : null /* TODO(5단계): 받은 응원 탭 */}
+        ) : (
+          <ReceivedCheersTab onPressInvite={openAddFriend} />
+        )}
       </View>
     </SafeAreaView>
   );
