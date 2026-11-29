@@ -86,3 +86,85 @@ export interface ReceivedCheerList {
   count: number;
   cheers: ReceivedCheer[];
 }
+
+/** 친구 프로필 팝업. 음주 문구(drinkStatus)는 없으므로 친구 목록 데이터에서 가져온다. */
+export interface FriendProfile {
+  userId: number;
+  username: string;
+  puppyName: string;
+  puppyType: PuppyType;
+  level: number;
+}
+
+export interface FriendCode {
+  code: string;
+}
+
+/**
+ * 친구 요청 보내기 결과.
+ * 상대가 이미 나에게 요청한 상태였다면 autoAccepted=true, status='ACCEPTED'로 즉시 친구가 된다.
+ * 확인된 status 값은 'PENDING', 'ACCEPTED'뿐이다.
+ */
+export interface SendFriendRequestResult {
+  requestId: number;
+  status: string;
+  autoAccepted: boolean;
+}
+
+/** 친구 요청 보내기 실패 코드 */
+export type FriendRequestErrorCode =
+  | 'FRIEND4041' // 없는 코드 · 상대가 NORMAL이 아님 · 차단 관계
+  | 'FRIEND4001' // 내 코드
+  | 'FRIEND4091' // 이미 친구
+  | 'FRIEND4092' // 이미 요청을 보낸 상태
+  | 'FRIEND4291'; // 코드 입력 실패 횟수 초과
+
+export interface CheerTemplate {
+  id: number;
+  message: string;
+}
+
+export interface CheerTemplateCategory {
+  category: CheerCategory;
+  /** 화면에 보여줄 분류 이름 (장난/위로/응원) */
+  label: string;
+  templates: CheerTemplate[];
+}
+
+export interface CheerTemplateList {
+  categories: CheerTemplateCategory[];
+}
+
+export interface SendCheerRequest {
+  templateId: number;
+  /** 친구 목록 cheer.targetDate 값을 그대로 보낸다 */
+  targetDate: string;
+}
+
+export interface BlockedUser {
+  userId: number;
+  username: string;
+  puppyName: string;
+  level: number;
+  puppyType: PuppyType;
+  blockedAt: string;
+}
+
+export interface BlockList {
+  count: number;
+  blocks: BlockedUser[];
+}
+
+export type ComplaintReason =
+  | 'INAPPROPRIATE_NICKNAME'
+  | 'INAPPROPRIATE_PUPPY_NAME'
+  | 'ABUSE_HARASSMENT'
+  | 'SPAM_AD'
+  | 'OTHER';
+
+export interface ComplaintRequest {
+  userId: number;
+  reason: ComplaintReason;
+  /** 직접 입력한 사유. 지금 디자인에는 입력 칸이 없어 null로 보낸다. */
+  detail: string | null;
+}

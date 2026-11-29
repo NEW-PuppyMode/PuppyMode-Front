@@ -116,7 +116,7 @@ const Setting = () => {
       requestAndEnable();
       return;
     }
-    updateNotificationSetting(value);
+    updateNotificationSetting({ receiveNotifications: value });
   };
 
   // useEffect(() => {

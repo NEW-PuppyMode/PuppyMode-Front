@@ -29,3 +29,37 @@ export const useReceivedCheersQuery = () => {
     queryFn: SocialAPI.getReceivedCheers,
   });
 };
+
+/** userId가 없으면(팝업이 닫혀 있으면) 호출하지 않는다. */
+export const useFriendProfileQuery = (userId: number | null) => {
+  return useQuery({
+    queryKey: QUERY_KEYS.friendProfile(userId ?? -1),
+    queryFn: () => SocialAPI.getFriendProfile(userId as number),
+    enabled: userId !== null,
+  });
+};
+
+// 한 번 발급되면 바뀌지 않는 값이라 다시 받아오지 않는다.
+export const useMyFriendCodeQuery = () => {
+  return useQuery({
+    queryKey: QUERY_KEYS.friendCode,
+    queryFn: SocialAPI.getMyFriendCode,
+    staleTime: Infinity,
+  });
+};
+
+// 응원 문구는 자주 바뀌지 않아 1시간 동안 캐시를 그대로 쓴다.
+export const useCheerTemplatesQuery = () => {
+  return useQuery({
+    queryKey: QUERY_KEYS.cheerTemplates,
+    queryFn: SocialAPI.getCheerTemplates,
+    staleTime: 60 * 60 * 1000,
+  });
+};
+
+export const useBlocksQuery = () => {
+  return useQuery({
+    queryKey: QUERY_KEYS.blocks,
+    queryFn: SocialAPI.getBlocks,
+  });
+};

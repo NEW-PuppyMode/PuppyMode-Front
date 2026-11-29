@@ -13,4 +13,9 @@ export const QUERY_KEYS = {
   friends: ['social', 'friends'] as const,
   receivedFriendRequests: ['social', 'receivedFriendRequests'] as const,
   receivedCheers: ['social', 'receivedCheers'] as const,
+  friendProfile: (userId: number) =>
+    ['social', 'friendProfile', userId] as const,
+  friendCode: ['social', 'friendCode'] as const,
+  cheerTemplates: ['social', 'cheerTemplates'] as const,
+  blocks: ['social', 'blocks'] as const,
 };

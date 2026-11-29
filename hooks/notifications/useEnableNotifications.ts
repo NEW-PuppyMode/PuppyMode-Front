@@ -13,7 +13,7 @@ export const useEnableNotifications = () => {
   const registerTokenAndEnable = useCallback(async () => {
     const token = await messaging().getToken();
     await fcmAPI.registerToken(token);
-    await updateNotificationSetting(true);
+    await updateNotificationSetting({ receiveNotifications: true });
   }, [updateNotificationSetting]);
 
   /**
@@ -23,7 +23,7 @@ export const useEnableNotifications = () => {
    */
   const disableOnServer = useCallback(async () => {
     try {
-      await updateNotificationSetting(false);
+      await updateNotificationSetting({ receiveNotifications: false });
     } catch (e) {
       console.error('알림 수신 설정 OFF 동기화 실패:', e);
     }
