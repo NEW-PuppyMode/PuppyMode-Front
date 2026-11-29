@@ -1,11 +1,13 @@
 import { FriendListTab } from '@/components/page/friends/FriendListTab';
 import { FriendsHeader } from '@/components/page/friends/FriendsHeader';
 import { ReceivedCheersTab } from '@/components/page/friends/ReceivedCheersTab';
+import { SendCheerModal } from '@/components/page/friends/SendCheerModal';
 import {
   FriendsTabs,
   type FriendsTabKey,
 } from '@/components/page/friends/FriendsTabs';
 import { useSocialSummaryQuery } from '@/hooks/queries/useSocialQuery';
+import type { Friend } from '@/types/models/social';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,8 +19,8 @@ export default function FriendsScreen() {
 
   // TODO(7단계): + 버튼·친구 초대하기 → 친구 추가 팝업
   const openAddFriend = () => {};
-  // TODO(6단계): 응원하기 → 응원 보내기 팝업
-  const openCheer = () => {};
+  // 응원 보내기 팝업 대상. null이면 닫힘
+  const [cheerTarget, setCheerTarget] = useState<Friend | null>(null);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -32,12 +34,17 @@ export default function FriendsScreen() {
         {tab === 'friends' ? (
           <FriendListTab
             onPressInvite={openAddFriend}
-            onPressCheer={openCheer}
+            onPressCheer={setCheerTarget}
           />
         ) : (
           <ReceivedCheersTab onPressInvite={openAddFriend} />
         )}
       </View>
+
+      <SendCheerModal
+        friend={cheerTarget}
+        onClose={() => setCheerTarget(null)}
+      />
     </SafeAreaView>
   );
 }

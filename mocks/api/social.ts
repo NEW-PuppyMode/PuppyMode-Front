@@ -1,3 +1,4 @@
+import type { IPuppyInfo } from '@/types/models/puppy';
 import type {
   BlockedUser,
   CheerState,
@@ -10,7 +11,6 @@ import type {
   SendCheerRequest,
   SocialSummary,
 } from '@/types/models/social';
-import type { IPuppyInfo } from '@/types/models/puppy';
 import { delay, http, HttpResponse } from 'msw';
 
 /**
@@ -33,7 +33,7 @@ import { delay, http, HttpResponse } from 'msw';
  *       송이틀      어제·오늘 연속 마심           → 오늘 한 잔 · 응원하기 (보내면 한 번 더 응원하기)
  *       최짱짱      오늘 안 마심                  → 오늘은 안 마심 · 버튼 없음
  *       하어제      어제 마심, 오늘 안 마심        → 어제 한 잔 · 응원하기
- *   · 받은 응원 3건 (오늘 사라짐 / 내일 사라짐, 안 읽음 2 · 읽음 1)
+ *   · 받은 응원 4건 (오늘 사라짐 / 내일 사라짐, 안 읽음 2 · 읽음 2, 최짱짱에게 2건)
  *   · 차단 1명 (김차단)
  *   · 친구 코드 입력 (내 코드 4829)
  *       0000 → 존재하지 않는 코드 (FRIEND4041)    4829 → 내 코드 (FRIEND4001)
@@ -297,6 +297,7 @@ const DEFAULT_CHEERS = () => [
     false,
   ),
   cheer(203, USERS.최짱짱, 'CHEER', '오늘도 수고했어', 20, 'TOMORROW', true),
+  cheer(204, USERS.최짱짱, 'COMFORT', '그래 마실 수도 있지', 22, 'TODAY', true),
 ];
 
 const DEFAULT_BLOCKS = (): BlockedUser[] => [
