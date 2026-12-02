@@ -15,36 +15,27 @@ import {
   useFriendsQuery,
   useReceivedFriendRequestsQuery,
 } from '@/hooks/queries/useSocialQuery';
-import type { DrinkStatus, Friend } from '@/types/models/social';
-import { withSubjectParticle } from '@/utils/korean';
+import type { Friend } from '@/types/models/social';
 import { Alert, StyleSheet, Text, View } from 'react-native';
+import { getDrinkText, getDrinkTextColor } from './drinkText';
 
 interface Props {
   /** 친구 초대하기 버튼 (친구가 한 명도 없을 때) */
   onPressInvite?: () => void;
   /** 응원하기 버튼 */
   onPressCheer?: (friend: Friend) => void;
+  /** 친구 카드를 누르면 프로필 팝업 */
+  onPressFriend?: (friend: Friend) => void;
 }
-
-/** 음주 문구. 강아지가 아니라 사용자가 마신 것이므로 사용자 이름을 쓴다. */
-const getDrinkText = (status: DrinkStatus, username: string) => {
-  const subject = withSubjectParticle(username);
-  switch (status) {
-    case 'DRANK_TODAY':
-      return `${subject} 오늘 한 잔 했어요`;
-    case 'DRANK_YESTERDAY':
-      return `${subject} 어제 한 잔 했어요`;
-    case 'NOT_DRANK':
-      return `${subject} 오늘은 술을 안 마셨어요`;
-    default:
-      return null;
-  }
-};
 
 const notifyFailed = () =>
   Alert.alert('요청을 처리하지 못했어요', '잠시 후 다시 시도해주세요.');
 
-export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
+export function FriendListTab({
+  onPressInvite,
+  onPressCheer,
+  onPressFriend,
+}: Props) {
   const friendsQuery = useFriendsQuery();
   const requestsQuery = useReceivedFriendRequestsQuery();
   const { mutate: accept } = useAcceptFriendRequestMutation();
@@ -140,10 +131,9 @@ export function FriendListTab({ onPressInvite, onPressCheer }: Props) {
                 puppyName={friend.puppyName}
                 level={friend.level}
                 puppyType={friend.puppyType}
-                subText={getDrinkText(friend.drinkStatus, friend.username)}
-                subTextColor={
-                  friend.drinkStatus === 'NOT_DRANK' ? '#868686' : '#0FD380'
-                }
+                subText={getDrinkText(friend.drinkStatus)}
+                subTextColor={getDrinkTextColor(friend.drinkStatus)}
+                onPress={() => onPressFriend?.(friend)}
                 right={
                   friend.cheer.state === 'ACTIVE' ? (
                     <PillButton

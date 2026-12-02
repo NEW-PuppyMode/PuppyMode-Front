@@ -1,5 +1,5 @@
 import LetterLightIcon from '@/assets/icons/friends/ic_letter_light.svg';
-import DefaultModal from '@/components/common/DefaultModal';
+import { SocialModal } from '@/components/page/friends/SocialModal';
 import { useSendCheerMutation } from '@/hooks/mutations/useSocialMutation';
 import { useCheerTemplatesQuery } from '@/hooks/queries/useSocialQuery';
 import type { Friend } from '@/types/models/social';
@@ -65,11 +65,7 @@ export function SendCheerModal({ friend, onClose }: Props) {
   };
 
   return (
-    <DefaultModal
-      animationType='none'
-      visible={friend !== null}
-      setVisible={(visible) => !visible && onClose()}
-    >
+    <SocialModal visible={friend !== null} onClose={onClose}>
       <View style={styles.container}>
         <View style={styles.header}>
           <View style={styles.iconCircle}>
@@ -164,7 +160,7 @@ export function SendCheerModal({ friend, onClose }: Props) {
           </TouchableOpacity>
         </View>
       </View>
-    </DefaultModal>
+    </SocialModal>
   );
 }
 

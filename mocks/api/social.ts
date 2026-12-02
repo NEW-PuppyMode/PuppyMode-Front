@@ -195,8 +195,8 @@ const USERS = {
   },
   하어제: {
     userId: 63,
-    username: '이재',
-    puppyName: '보리',
+    username: '이재이재이재이재이재',
+    puppyName: '보리보리보리보리보리',
     puppyType: 'POODLE',
     level: 22,
     code: '63063',
@@ -212,7 +212,7 @@ const USERS = {
   이한솔: {
     userId: 72,
     username: '이한솔',
-    puppyName: '멍멍멍',
+    puppyName: '멍멍멍멍멍멍멍멍멍멍',
     puppyType: 'WELSH_CORGI',
     level: 1,
     code: '72072',

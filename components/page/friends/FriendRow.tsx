@@ -1,6 +1,6 @@
 import { getProfileDogImage } from '@/utils/dogMapper';
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Props {
   username: string;
@@ -12,6 +12,8 @@ interface Props {
   subTextColor?: string;
   /** 오른쪽 버튼 영역 */
   right?: ReactNode;
+  /** 카드를 눌렀을 때 (없으면 눌리지 않는 카드). 오른쪽 버튼은 각자 따로 눌린다. */
+  onPress?: () => void;
 }
 
 /** 받은 요청·내 친구 목록이 함께 쓰는 한 줄 카드 */
@@ -23,9 +25,15 @@ export function FriendRow({
   subText,
   subTextColor = '#868686',
   right,
+  onPress,
 }: Props) {
   return (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      onPress={onPress}
+      disabled={!onPress}
+      activeOpacity={0.7}
+    >
       <View style={styles.left}>
         <Image
           source={getProfileDogImage(puppyType)}
@@ -53,7 +61,7 @@ export function FriendRow({
         </View>
       </View>
       {right}
-    </View>
+    </TouchableOpacity>
   );
 }
 

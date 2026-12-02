@@ -1,7 +1,7 @@
 import CheckCircleIcon from '@/assets/icons/friends/ic_check_circle.svg';
 import CopyIcon from '@/assets/icons/friends/ic_copy.svg';
 import ShareIcon from '@/assets/icons/friends/ic_share.svg';
-import DefaultModal from '@/components/common/DefaultModal';
+import { SocialModal } from '@/components/page/friends/SocialModal';
 import { FRIEND_REQUEST_MESSAGES } from '@/constants/messages';
 import { STORE_LINKS } from '@/constants/storeLinks';
 import { useSendFriendRequestMutation } from '@/hooks/mutations/useSocialMutation';
@@ -11,7 +11,6 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
   Share,
   StyleSheet,
   Text,
@@ -19,7 +18,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type TabKey = 'myCode' | 'enterCode';
 
@@ -42,29 +40,16 @@ const getErrorMessage = (error: unknown) => {
 /** 친구 추가 팝업: 내 코드(복사·공유) / 코드 입력(요청 보내기) */
 export function AddFriendModal({ visible, onClose, onRequested }: Props) {
   const [tab, setTab] = useState<TabKey>('myCode');
-  // 모달은 상태바 뒤까지 그려져서(statusBarTranslucent), 그대로 가운데 정렬하면 상태바까지
-  // 포함한 화면의 가운데가 되어 살짝 올라가 보인다. 상태바 높이만큼 위를 비운다.
-  const { top: statusBarHeight } = useSafeAreaInsets();
 
   // 열 때마다 내 코드 탭에서 시작한다.
   useEffect(() => {
     if (visible) setTab('myCode');
   }, [visible]);
 
+  // 위치(상태바·하단바·키보드를 뺀 영역의 가운데)는 SocialModal이 맡는다.
   return (
-    <DefaultModal
-      animationType='none'
-      visible={visible}
-      setVisible={(next) => !next && onClose()}
-    >
-      {/* 키보드가 올라오면 팝업을 그만큼 위로 올린다. Android도 edge-to-edge라 창 크기가
-          줄지 않으므로(adjustResize 미적용) iOS와 같이 padding 방식을 쓴다. */}
-      <KeyboardAvoidingView
-        behavior='padding'
-        style={[styles.avoider, { paddingTop: statusBarHeight }]}
-        pointerEvents='box-none'
-      >
-        <View style={styles.container}>
+    <SocialModal visible={visible} onClose={onClose}>
+      <View style={styles.container}>
           <View style={styles.tabs}>
             <TabButton
               label='내 코드'
@@ -84,9 +69,8 @@ export function AddFriendModal({ visible, onClose, onRequested }: Props) {
           ) : (
             <EnterCodeTab onClose={onClose} onRequested={onRequested} />
           )}
-        </View>
-      </KeyboardAvoidingView>
-    </DefaultModal>
+      </View>
+    </SocialModal>
   );
 }
 
@@ -293,15 +277,6 @@ function EnterCodeTab({
 const BODY_MIN_HEIGHT = 170;
 
 const styles = StyleSheet.create({
-  // 화면 전체를 채우고 가운데 정렬한다. 키보드가 올라오면 아래에 키보드 높이만큼 여백이
-  // 생기므로, 팝업은 '키보드를 뺀 나머지 화면'의 가운데에 놓인다. (팝업 크기로만 잡으면
-  // 키보드 바로 위에 붙는다) 빈 곳 터치는 box-none으로 뒤의 배경까지 전달돼 팝업이 닫힌다.
-  avoider: {
-    flex: 1,
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   container: {
     width: 336,
     maxWidth: '90%',
