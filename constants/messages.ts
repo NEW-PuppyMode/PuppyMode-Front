@@ -28,6 +28,12 @@ export const FRIEND_REQUEST_MESSAGES = {
   unknown: '요청을 보내지 못했어요. 잠시 후 다시 시도해주세요',
 } as const;
 
+// 친구 프로필 - 신고하기
+export const REPORT_MESSAGES = {
+  /** COMPLAINT4091: 같은 대상을 같은 사유로 다시 신고 (토스트) */
+  duplicate: '이미 같은 사유로 신고했어요',
+} as const;
+
 // 설정 페이지
 export const POLICY_MESSAGES = {
   /** 이용약관 */

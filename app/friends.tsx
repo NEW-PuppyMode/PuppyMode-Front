@@ -28,11 +28,8 @@ export default function FriendsScreen() {
   const hideToast = useCallback(() => setToastMessage(null), []);
   // 응원 보내기 팝업 대상. null이면 닫힘
   const [cheerTarget, setCheerTarget] = useState<Friend | null>(null);
-  // 친구 프로필 팝업 대상. null이면 닫힘
+  // 친구 프로필 팝업 대상. null이면 닫힘 (차단·신고 단계도 이 팝업 안에서 이어진다)
   const [profileTarget, setProfileTarget] = useState<Friend | null>(null);
-  // TODO(9단계): 신고 사유 선택 / 차단 확인 팝업을 연다. 지금은 프로필 팝업만 닫는다.
-  const openReport = () => setProfileTarget(null);
-  const openBlock = () => setProfileTarget(null);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -61,8 +58,6 @@ export default function FriendsScreen() {
       <FriendProfileModal
         friend={profileTarget}
         onClose={() => setProfileTarget(null)}
-        onReport={openReport}
-        onBlock={openBlock}
       />
       <AddFriendModal
         visible={isAddFriendOpen}
