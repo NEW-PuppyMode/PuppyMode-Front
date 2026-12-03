@@ -1,11 +1,7 @@
+import { PopupButton, PopupButtonRow } from '@/components/page/friends/PopupButton';
+import { PopupCard } from '@/components/page/friends/PopupCard';
 import type { ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 type Tone = 'red' | 'green';
 
@@ -19,6 +15,7 @@ interface ButtonProps {
   onPress: () => void;
   /** 처리 중이면 글자 대신 로딩을 보여주고 누를 수 없다. */
   loading?: boolean;
+  /** 꺼진 색(같은 계열의 연한 색)으로 바뀌고 누를 수 없다. */
   disabled?: boolean;
 }
 
@@ -34,8 +31,6 @@ interface Props {
   secondary?: Pick<ButtonProps, 'label' | 'onPress'>;
   /** 제목·설명과 버튼 사이에 들어갈 내용 (예: 신고 사유 목록) */
   children?: ReactNode;
-  /** 주 버튼이 꺼져 있을 때 색. 기본은 같은 색을 흐리게 */
-  primaryDisabledColor?: string;
 }
 
 /**
@@ -50,17 +45,15 @@ export function NoticeCard({
   primary,
   secondary,
   children,
-  primaryDisabledColor,
 }: Props) {
-  const color = TONE_COLOR[tone];
-  const primaryDisabled = primary.disabled || primary.loading;
-
   return (
-    <View style={styles.container}>
+    <PopupCard>
       {/* 제목 묶음과 추가 내용(신고 사유 목록) 사이는 12, 버튼까지는 25 (디자인 값) */}
       <View style={styles.top}>
         <View style={styles.header}>
-          <View style={[styles.iconCircle, { backgroundColor: color }]}>
+          <View
+            style={[styles.iconCircle, { backgroundColor: TONE_COLOR[tone] }]}
+          >
             {icon}
           </View>
           <View style={styles.texts}>
@@ -71,57 +64,23 @@ export function NoticeCard({
         {children}
       </View>
 
-      <View style={styles.buttons}>
+      <PopupButtonRow>
         {secondary && (
-          <TouchableOpacity
-            style={[styles.button, styles.secondary]}
-            onPress={secondary.onPress}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.buttonLabel, styles.secondaryLabel]}>
-              {secondary.label}
-            </Text>
-          </TouchableOpacity>
+          <PopupButton label={secondary.label} onPress={secondary.onPress} />
         )}
-        <TouchableOpacity
-          style={[
-            styles.button,
-            {
-              backgroundColor:
-                primary.disabled && primaryDisabledColor
-                  ? primaryDisabledColor
-                  : color,
-            },
-          ]}
+        <PopupButton
+          variant={tone}
+          label={primary.label}
           onPress={primary.onPress}
-          disabled={primaryDisabled}
-          activeOpacity={0.7}
-          accessibilityState={{ disabled: primaryDisabled }}
-        >
-          {primary.loading ? (
-            <ActivityIndicator color='#F2FFF4' />
-          ) : (
-            <Text style={[styles.buttonLabel, styles.primaryLabel]}>
-              {primary.label}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
+          loading={primary.loading}
+          disabled={primary.disabled}
+        />
+      </PopupButtonRow>
+    </PopupCard>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: 336,
-    maxWidth: '90%',
-    rowGap: 25,
-    paddingTop: 25,
-    paddingBottom: 15,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-  },
   top: {
     rowGap: 12,
   },
@@ -153,30 +112,5 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: '#777777',
     textAlign: 'center',
-  },
-  buttons: {
-    flexDirection: 'row',
-    columnGap: 10,
-  },
-  button: {
-    flex: 1,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-  },
-  secondary: {
-    backgroundColor: '#F1F1F1',
-  },
-  buttonLabel: {
-    fontSize: 12,
-    lineHeight: 24,
-    fontWeight: '500',
-  },
-  secondaryLabel: {
-    color: '#868686',
-  },
-  primaryLabel: {
-    color: '#F2FFF4',
   },
 });

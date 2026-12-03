@@ -1,6 +1,8 @@
 import BlockIcon from '@/assets/icons/friends/ic_block.svg';
 import MoreIcon from '@/assets/icons/friends/ic_more.svg';
 import ReportIcon from '@/assets/icons/friends/ic_report.svg';
+import { PopupButton } from '@/components/page/friends/PopupButton';
+import { PopupCard } from '@/components/page/friends/PopupCard';
 import { useFriendProfileQuery } from '@/hooks/queries/useSocialQuery';
 import type { DrinkStatus, PuppyType } from '@/types/models/social';
 import { getFriendPuppyGifSource, getProfileDogImage } from '@/utils/dogMapper';
@@ -73,7 +75,7 @@ export function ProfileCard({
   };
 
   return (
-    <View style={styles.container}>
+    <PopupCard style={styles.card}>
       <View style={styles.header}>
         <Image source={getProfileDogImage(puppyType)} style={styles.avatar} />
         <View style={styles.texts}>
@@ -120,13 +122,7 @@ export function ProfileCard({
         accessibilityLabel={`${puppyName} Level ${level}`}
       />
 
-      <TouchableOpacity
-        style={styles.closeButton}
-        onPress={onClose}
-        activeOpacity={0.7}
-      >
-        <Text style={styles.closeLabel}>닫기</Text>
-      </TouchableOpacity>
+      <PopupButton label='닫기' onPress={onClose} />
 
       {/* 메뉴가 열려 있으면 팝업 전체를 투명하게 덮어, 메뉴 바깥(글자·강아지·버튼 포함)
           어디를 눌러도 메뉴만 닫히게 한다. 내용물보다 위, 메뉴보다 아래 층이어야 한다.
@@ -161,7 +157,7 @@ export function ProfileCard({
           </TouchableOpacity>
         </View>
       )}
-    </View>
+    </PopupCard>
   );
 }
 
@@ -169,12 +165,10 @@ export function ProfileCard({
 const AVATAR_SIZE = 40;
 
 const styles = StyleSheet.create({
-  container: {
-    width: 336,
-    maxWidth: '90%',
-    padding: 15,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+  // 위 여백 15, 항목 사이 간격 없음 (디자인 값)
+  card: {
+    rowGap: 0,
+    paddingTop: 15,
     alignItems: 'center',
   },
   // 사진·글자·더보기를 위에 붙인다. 글자가 여러 줄이 되어도 사진과 더보기는 내려가지 않는다.
@@ -246,20 +240,6 @@ const styles = StyleSheet.create({
   puppy: {
     width: 200,
     height: 200,
-  },
-  closeButton: {
-    alignSelf: 'stretch',
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-    backgroundColor: '#F1F1F1',
-  },
-  closeLabel: {
-    fontSize: 12,
-    lineHeight: 24,
-    fontWeight: '500',
-    color: '#868686',
   },
   // 더보기 버튼 바로 아래, 오른쪽 끝에 맞춘다. (디자인: 팝업 오른쪽 15, 위 55)
   menu: {

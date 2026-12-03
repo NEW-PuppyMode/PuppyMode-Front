@@ -3,7 +3,7 @@ import CheckLightIcon from '@/assets/icons/friends/ic_check_light.svg';
 import ReportLightIcon from '@/assets/icons/friends/ic_report_light.svg';
 import { NoticeCard } from '@/components/page/friends/NoticeCard';
 import { ProfileCard } from '@/components/page/friends/ProfileCard';
-import { ReportReasonList } from '@/components/page/friends/ReportReasonList';
+import { ChoiceList, type Choice } from '@/components/page/friends/ChoiceList';
 import { SocialModal } from '@/components/page/friends/SocialModal';
 import { Toast } from '@/components/page/friends/Toast';
 import { REPORT_MESSAGES } from '@/constants/messages';
@@ -20,6 +20,15 @@ import type {
 } from '@/types/models/social';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+
+/** 신고 사유와 화면 문구 (API 문서의 reason 값 순서) */
+const REPORT_REASONS: Choice<ComplaintReason>[] = [
+  { value: 'INAPPROPRIATE_NICKNAME', label: '부적절한 닉네임' },
+  { value: 'INAPPROPRIATE_PUPPY_NAME', label: '부적절한 강아지 이름' },
+  { value: 'ABUSE_HARASSMENT', label: '욕설 또는 괴롭힘' },
+  { value: 'SPAM_AD', label: '스팸 또는 광고' },
+  { value: 'OTHER', label: '기타' },
+];
 
 /**
  * 팝업 단계
@@ -170,9 +179,12 @@ export function FriendProfileModal({ target, onClose }: Props) {
             loading: isReporting,
             disabled: reason === null,
           }}
-          primaryDisabledColor='#FFC7C7'
         >
-          <ReportReasonList selected={reason} onSelect={setReason} />
+          <ChoiceList
+            options={REPORT_REASONS}
+            selected={reason}
+            onSelect={setReason}
+          />
         </NoticeCard>
       )}
 

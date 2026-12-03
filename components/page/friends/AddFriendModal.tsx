@@ -1,6 +1,8 @@
 import CheckCircleIcon from '@/assets/icons/friends/ic_check_circle.svg';
 import CopyIcon from '@/assets/icons/friends/ic_copy.svg';
 import ShareIcon from '@/assets/icons/friends/ic_share.svg';
+import { PopupButton, PopupButtonRow } from '@/components/page/friends/PopupButton';
+import { PopupCard } from '@/components/page/friends/PopupCard';
 import { SocialModal } from '@/components/page/friends/SocialModal';
 import { FRIEND_REQUEST_MESSAGES } from '@/constants/messages';
 import { STORE_LINKS } from '@/constants/storeLinks';
@@ -49,7 +51,7 @@ export function AddFriendModal({ visible, onClose, onRequested }: Props) {
   // 위치(상태바·하단바·키보드를 뺀 영역의 가운데)는 SocialModal이 맡는다.
   return (
     <SocialModal visible={visible} onClose={onClose}>
-      <View style={styles.container}>
+      <PopupCard style={styles.card}>
           <View style={styles.tabs}>
             <TabButton
               label='내 코드'
@@ -69,7 +71,7 @@ export function AddFriendModal({ visible, onClose, onRequested }: Props) {
           ) : (
             <EnterCodeTab onClose={onClose} onRequested={onRequested} />
           )}
-      </View>
+      </PopupCard>
     </SocialModal>
   );
 }
@@ -145,41 +147,32 @@ function MyCodeTab({ onClose }: { onClose: () => void }) {
       </View>
 
       <View style={styles.buttonGroup}>
-        <View style={styles.buttonRow}>
-          <TouchableOpacity
-            style={[styles.button, styles.outline, copied && styles.outlineOn]}
+        <PopupButtonRow>
+          <PopupButton
+            variant='outline'
+            label={copied ? '복사됨' : '복사'}
             onPress={handleCopy}
             disabled={!code}
-            activeOpacity={0.7}
-          >
-            {copied ? (
-              <CheckCircleIcon width={16} height={16} />
-            ) : (
-              <View style={styles.icon16}>
-                <CopyIcon width={11} height={11} />
-              </View>
-            )}
-            <Text style={[styles.buttonLabel, styles.greenLabel]}>
-              {copied ? '복사됨' : '복사'}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.button, styles.primary]}
+            icon={
+              copied ? (
+                <CheckCircleIcon width={16} height={16} />
+              ) : (
+                <View style={styles.icon16}>
+                  <CopyIcon width={11} height={11} />
+                </View>
+              )
+            }
+            style={copied && styles.copied}
+          />
+          <PopupButton
+            variant='green'
+            label='공유'
             onPress={handleShare}
             disabled={!code}
-            activeOpacity={0.7}
-          >
-            <ShareIcon width={16} height={16} />
-            <Text style={[styles.buttonLabel, styles.lightLabel]}>공유</Text>
-          </TouchableOpacity>
-        </View>
-        <TouchableOpacity
-          style={[styles.button, styles.gray]}
-          onPress={onClose}
-          activeOpacity={0.7}
-        >
-          <Text style={[styles.buttonLabel, styles.grayLabel]}>닫기</Text>
-        </TouchableOpacity>
+            icon={<ShareIcon width={16} height={16} />}
+          />
+        </PopupButtonRow>
+        <PopupButton label='닫기' onPress={onClose} />
       </View>
     </View>
   );
@@ -241,30 +234,16 @@ function EnterCodeTab({
         {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
       </View>
 
-      <View style={styles.buttonRow}>
-        <TouchableOpacity
-          style={[styles.button, styles.gray]}
-          onPress={onClose}
-          activeOpacity={0.7}
-        >
-          <Text style={[styles.buttonLabel, styles.grayLabel]}>닫기</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.button, canSend ? styles.primary : styles.primaryOff]}
+      <PopupButtonRow>
+        <PopupButton label='닫기' onPress={onClose} />
+        <PopupButton
+          variant='green'
+          label='요청 보내기'
           onPress={handleSend}
           disabled={!canSend}
-          activeOpacity={0.7}
-          accessibilityState={{ disabled: !canSend }}
-        >
-          {isPending ? (
-            <ActivityIndicator color='#F2FFF4' />
-          ) : (
-            <Text style={[styles.buttonLabel, styles.lightLabel]}>
-              요청 보내기
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
+          loading={isPending}
+        />
+      </PopupButtonRow>
     </View>
   );
 }
@@ -277,15 +256,10 @@ function EnterCodeTab({
 const BODY_MIN_HEIGHT = 170;
 
 const styles = StyleSheet.create({
-  container: {
-    width: 336,
-    maxWidth: '90%',
+  // 다른 팝업(25)보다 위 여백·간격이 좁다. (디자인 값)
+  card: {
     rowGap: 20,
     paddingTop: 20,
-    paddingBottom: 15,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
   },
   tabs: {
     flexDirection: 'row',
@@ -375,56 +349,14 @@ const styles = StyleSheet.create({
   buttonGroup: {
     rowGap: 10,
   },
-  buttonRow: {
-    flexDirection: 'row',
-    columnGap: 10,
-  },
-  button: {
-    flex: 1,
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    columnGap: 4,
-    borderRadius: 5,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  outline: {
-    borderColor: '#0FD380',
-  },
-  outlineOn: {
+  // 복사한 뒤에는 연한 초록 배경
+  copied: {
     backgroundColor: '#F2FFF4',
-  },
-  primary: {
-    borderColor: '#0FD380',
-    backgroundColor: '#0FD380',
-  },
-  primaryOff: {
-    borderColor: '#CBF1D3',
-    backgroundColor: '#CBF1D3',
-  },
-  gray: {
-    backgroundColor: '#F1F1F1',
   },
   icon16: {
     width: 16,
     height: 16,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  buttonLabel: {
-    fontSize: 12,
-    lineHeight: 24,
-    fontWeight: '500',
-  },
-  greenLabel: {
-    color: '#0FD380',
-  },
-  lightLabel: {
-    color: '#F2FFF4',
-  },
-  grayLabel: {
-    color: '#868686',
   },
 });

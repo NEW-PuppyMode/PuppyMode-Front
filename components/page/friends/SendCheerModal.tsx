@@ -1,4 +1,7 @@
 import LetterLightIcon from '@/assets/icons/friends/ic_letter_light.svg';
+import { ChoiceList } from '@/components/page/friends/ChoiceList';
+import { PopupButton, PopupButtonRow } from '@/components/page/friends/PopupButton';
+import { PopupCard } from '@/components/page/friends/PopupCard';
 import { SocialModal } from '@/components/page/friends/SocialModal';
 import { useSendCheerMutation } from '@/hooks/mutations/useSocialMutation';
 import { useCheerTemplatesQuery } from '@/hooks/queries/useSocialQuery';
@@ -66,7 +69,7 @@ export function SendCheerModal({ friend, onClose }: Props) {
 
   return (
     <SocialModal visible={friend !== null} onClose={onClose}>
-      <View style={styles.container}>
+      <PopupCard>
         <View style={styles.header}>
           <View style={styles.iconCircle}>
             <LetterLightIcon width={19.5} height={15} />
@@ -117,64 +120,32 @@ export function SendCheerModal({ friend, onClose }: Props) {
               })}
             </View>
 
-            <View style={styles.choices}>
-              {templates.map((template) => {
-                const selected = template.id === templateId;
-                return (
-                  <TouchableOpacity
-                    key={template.id}
-                    style={[styles.choice, selected && styles.choiceOn]}
-                    onPress={() => setTemplateId(template.id)}
-                    activeOpacity={0.7}
-                    accessibilityRole='radio'
-                    accessibilityState={{ selected }}
-                  >
-                    <Text
-                      style={[styles.choiceLabel, selected && styles.choiceLabelOn]}
-                    >
-                      {template.message}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            <ChoiceList
+              options={templates.map((template) => ({
+                value: template.id,
+                label: template.message,
+              }))}
+              selected={templateId}
+              onSelect={setTemplateId}
+            />
           </>
         )}
 
-        <View style={styles.buttons}>
-          <TouchableOpacity
-            style={[styles.button, styles.cancel]}
-            onPress={onClose}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.buttonLabel, styles.cancelLabel]}>취소</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.button, canSend ? styles.send : styles.sendOff]}
+        <PopupButtonRow>
+          <PopupButton label='취소' onPress={onClose} />
+          <PopupButton
+            variant='green'
+            label='보내기'
             onPress={handleSend}
             disabled={!canSend}
-            activeOpacity={0.7}
-            accessibilityState={{ disabled: !canSend }}
-          >
-            <Text style={[styles.buttonLabel, styles.sendLabel]}>보내기</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+          />
+        </PopupButtonRow>
+      </PopupCard>
     </SocialModal>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: 336,
-    maxWidth: '90%',
-    rowGap: 25,
-    paddingTop: 25,
-    paddingBottom: 15,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-  },
   header: {
     alignItems: 'center',
     rowGap: 12,
@@ -241,61 +212,5 @@ const styles = StyleSheet.create({
   },
   segmentLabelOff: {
     opacity: 0.6,
-  },
-  choices: {
-    rowGap: 8,
-  },
-  choice: {
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: '#EBEBEB',
-  },
-  choiceOn: {
-    borderColor: '#00A775',
-    backgroundColor: '#F2FFF4',
-  },
-  choiceLabel: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: '700',
-    color: '#777777',
-    textAlign: 'center',
-  },
-  choiceLabelOn: {
-    color: '#00A775',
-  },
-  buttons: {
-    flexDirection: 'row',
-    columnGap: 10,
-  },
-  button: {
-    flex: 1,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-  },
-  cancel: {
-    backgroundColor: '#F1F1F1',
-  },
-  send: {
-    backgroundColor: '#0FD380',
-  },
-  sendOff: {
-    backgroundColor: '#CBF1D3',
-  },
-  buttonLabel: {
-    fontSize: 12,
-    lineHeight: 24,
-    fontWeight: '500',
-  },
-  cancelLabel: {
-    color: '#868686',
-  },
-  sendLabel: {
-    color: '#F2FFF4',
   },
 });

@@ -1,25 +1,26 @@
-import type { ComplaintReason } from '@/types/models/social';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-/** 신고 사유와 화면 문구 (API 문서의 reason 값 순서) */
-export const REPORT_REASONS: { value: ComplaintReason; label: string }[] = [
-  { value: 'INAPPROPRIATE_NICKNAME', label: '부적절한 닉네임' },
-  { value: 'INAPPROPRIATE_PUPPY_NAME', label: '부적절한 강아지 이름' },
-  { value: 'ABUSE_HARASSMENT', label: '욕설 또는 괴롭힘' },
-  { value: 'SPAM_AD', label: '스팸 또는 광고' },
-  { value: 'OTHER', label: '기타' },
-];
-
-interface Props {
-  selected: ComplaintReason | null;
-  onSelect: (reason: ComplaintReason) => void;
+export interface Choice<T> {
+  value: T;
+  label: string;
 }
 
-/** 신고 사유 선택 목록. 모양은 응원 문구 선택과 같다. */
-export function ReportReasonList({ selected, onSelect }: Props) {
+interface Props<T> {
+  options: Choice<T>[];
+  /** 고른 값. 없으면 null */
+  selected: T | null;
+  onSelect: (value: T) => void;
+}
+
+/** 하나만 고르는 목록. 응원 문구 선택과 신고 사유 선택이 같이 쓴다. */
+export function ChoiceList<T extends string | number>({
+  options,
+  selected,
+  onSelect,
+}: Props<T>) {
   return (
     <View style={styles.list}>
-      {REPORT_REASONS.map(({ value, label }) => {
+      {options.map(({ value, label }) => {
         const isSelected = value === selected;
         return (
           <TouchableOpacity
