@@ -2,7 +2,7 @@ import BlockIcon from '@/assets/icons/friends/ic_block.svg';
 import MoreIcon from '@/assets/icons/friends/ic_more.svg';
 import ReportIcon from '@/assets/icons/friends/ic_report.svg';
 import { useFriendProfileQuery } from '@/hooks/queries/useSocialQuery';
-import type { Friend } from '@/types/models/social';
+import type { DrinkStatus, PuppyType } from '@/types/models/social';
 import { getFriendPuppyGifSource, getProfileDogImage } from '@/utils/dogMapper';
 import { Image as Gif } from 'expo-image';
 import { useState } from 'react';
@@ -16,28 +16,56 @@ import {
 } from 'react-native';
 import { getDrinkText, getDrinkTextColor } from './drinkText';
 
+/** 프로필에 보여줄 사용자. 친구(Friend)와 받은 요청(ReceivedFriendRequest) 모두 이 모양을 갖는다. */
+export interface ProfileUser {
+  userId: number;
+  username: string;
+  puppyName: string;
+  level: number;
+  puppyType: PuppyType;
+  /** 친구만 있다. 없으면 음주 문구를 보여주지 않는다. */
+  drinkStatus?: DrinkStatus;
+}
+
 interface Props {
-  friend: Friend;
+  user: ProfileUser;
+  /**
+   * 프로필 API로 레벨·견종을 최신 값으로 바꿀지.
+   * 프로필 API는 친구만 조회할 수 있어서, 받은 요청이면 false로 목록 데이터만 쓴다.
+   */
+  fetchLatest: boolean;
   onClose: () => void;
-  onBlock: () => void;
   onReport: () => void;
+  /** 없으면 메뉴에 차단하기를 보여주지 않는다. (차단 API는 친구만 가능) */
+  onBlock?: () => void;
 }
 
 /**
- * 친구 프로필 카드: 레벨·이름·강아지 이름, 음주 문구, 레벨에 맞는 강아지(진화 단계 gif).
- * 목록 데이터로 바로 그리고, 프로필 API 응답이 오면 레벨·견종을 최신 값으로 바꾼다.
+ * 프로필 카드: 레벨·이름·강아지 이름, 음주 문구(친구만), 레벨에 맞는 강아지(진화 단계 gif).
+ * 목록 데이터로 바로 그리고, 친구면 프로필 API 응답이 오면 레벨·견종을 최신 값으로 바꾼다.
  * 음주 문구는 프로필 API에 없어서 목록 데이터를 그대로 쓴다.
  * 팝업 틀(열고 닫기·다음 단계)은 FriendProfileModal이 맡는다.
  */
-export function ProfileCard({ friend, onClose, onBlock, onReport }: Props) {
-  const { data: profile } = useFriendProfileQuery(friend.userId);
+export function ProfileCard({
+  user,
+  fetchLatest,
+  onClose,
+  onReport,
+  onBlock,
+}: Props) {
+  const { data: profile } = useFriendProfileQuery(
+    fetchLatest ? user.userId : null,
+  );
   // 카드가 새로 그려질 때(팝업을 열 때)마다 메뉴는 닫힌 상태로 시작한다.
   const [isMenuOpen, setMenuOpen] = useState(false);
 
-  const level = profile?.level ?? friend.level;
-  const puppyType = profile?.puppyType ?? friend.puppyType;
-  const puppyName = profile?.puppyName ?? friend.puppyName;
-  const drinkText = getDrinkText(friend.drinkStatus, friend.username);
+  const level = profile?.level ?? user.level;
+  const puppyType = profile?.puppyType ?? user.puppyType;
+  const puppyName = profile?.puppyName ?? user.puppyName;
+  const drinkStatus = user.drinkStatus;
+  const drinkText = drinkStatus
+    ? getDrinkText(drinkStatus, user.username)
+    : null;
 
   const selectMenu = (action: () => void) => {
     setMenuOpen(false);
@@ -57,15 +85,15 @@ export function ProfileCard({ friend, onClose, onBlock, onReport }: Props) {
             <View style={styles.levelBadge}>
               <Text style={styles.levelText}>Level {level}</Text>
             </View>
-            <Text style={styles.name}>{friend.username}</Text>
+            <Text style={styles.name}>{user.username}</Text>
             <Text style={styles.puppyName}>{puppyName}</Text>
           </View>
           {/* 음주 문구는 항상 다음 줄. 길면 그 안에서 줄바꿈되고 잘리지 않는다. */}
-          {!!drinkText && (
+          {!!drinkText && drinkStatus && (
             <Text
               style={[
                 styles.drinkText,
-                { color: getDrinkTextColor(friend.drinkStatus) },
+                { color: getDrinkTextColor(drinkStatus) },
               ]}
             >
               {drinkText}
@@ -113,14 +141,16 @@ export function ProfileCard({ friend, onClose, onBlock, onReport }: Props) {
 
       {isMenuOpen && (
         <View style={styles.menu}>
-          <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => selectMenu(onBlock)}
-            activeOpacity={0.7}
-          >
-            <BlockIcon width={20} height={20} />
-            <Text style={[styles.menuLabel, styles.grayLabel]}>차단하기</Text>
-          </TouchableOpacity>
+          {onBlock && (
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => selectMenu(onBlock)}
+              activeOpacity={0.7}
+            >
+              <BlockIcon width={20} height={20} />
+              <Text style={[styles.menuLabel, styles.grayLabel]}>차단하기</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => selectMenu(onReport)}

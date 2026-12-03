@@ -1,6 +1,9 @@
 import { AddFriendModal } from '@/components/page/friends/AddFriendModal';
 import { FriendListTab } from '@/components/page/friends/FriendListTab';
-import { FriendProfileModal } from '@/components/page/friends/FriendProfileModal';
+import {
+  FriendProfileModal,
+  type ProfileTarget,
+} from '@/components/page/friends/FriendProfileModal';
 import { FriendsHeader } from '@/components/page/friends/FriendsHeader';
 import { ReceivedCheersTab } from '@/components/page/friends/ReceivedCheersTab';
 import { SendCheerModal } from '@/components/page/friends/SendCheerModal';
@@ -28,8 +31,10 @@ export default function FriendsScreen() {
   const hideToast = useCallback(() => setToastMessage(null), []);
   // 응원 보내기 팝업 대상. null이면 닫힘
   const [cheerTarget, setCheerTarget] = useState<Friend | null>(null);
-  // 친구 프로필 팝업 대상. null이면 닫힘 (차단·신고 단계도 이 팝업 안에서 이어진다)
-  const [profileTarget, setProfileTarget] = useState<Friend | null>(null);
+  // 프로필 팝업 대상(친구 또는 받은 요청). null이면 닫힘 (차단·신고 단계도 이 팝업 안에서 이어진다)
+  const [profileTarget, setProfileTarget] = useState<ProfileTarget | null>(
+    null,
+  );
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -44,7 +49,12 @@ export default function FriendsScreen() {
           <FriendListTab
             onPressInvite={openAddFriend}
             onPressCheer={setCheerTarget}
-            onPressFriend={setProfileTarget}
+            onPressFriend={(friend) =>
+              setProfileTarget({ kind: 'friend', friend })
+            }
+            onPressRequest={(request) =>
+              setProfileTarget({ kind: 'request', request })
+            }
           />
         ) : (
           <ReceivedCheersTab onPressInvite={openAddFriend} />
@@ -56,7 +66,7 @@ export default function FriendsScreen() {
         onClose={() => setCheerTarget(null)}
       />
       <FriendProfileModal
-        friend={profileTarget}
+        target={profileTarget}
         onClose={() => setProfileTarget(null)}
       />
       <AddFriendModal

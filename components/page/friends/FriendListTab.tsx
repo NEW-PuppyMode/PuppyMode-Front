@@ -15,7 +15,7 @@ import {
   useFriendsQuery,
   useReceivedFriendRequestsQuery,
 } from '@/hooks/queries/useSocialQuery';
-import type { Friend } from '@/types/models/social';
+import type { Friend, ReceivedFriendRequest } from '@/types/models/social';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { getDrinkText, getDrinkTextColor } from './drinkText';
 
@@ -26,6 +26,8 @@ interface Props {
   onPressCheer?: (friend: Friend) => void;
   /** 친구 카드를 누르면 프로필 팝업 */
   onPressFriend?: (friend: Friend) => void;
+  /** 받은 요청 카드를 누르면 프로필 팝업 (수락·거절 버튼은 따로 눌린다) */
+  onPressRequest?: (request: ReceivedFriendRequest) => void;
 }
 
 const notifyFailed = () =>
@@ -35,6 +37,7 @@ export function FriendListTab({
   onPressInvite,
   onPressCheer,
   onPressFriend,
+  onPressRequest,
 }: Props) {
   const friendsQuery = useFriendsQuery();
   const requestsQuery = useReceivedFriendRequestsQuery();
@@ -91,6 +94,7 @@ export function FriendListTab({
                   puppyName={request.puppyName}
                   level={request.level}
                   puppyType={request.puppyType}
+                  onPress={() => onPressRequest?.(request)}
                   right={
                     <View style={styles.buttons}>
                       <PillButton
