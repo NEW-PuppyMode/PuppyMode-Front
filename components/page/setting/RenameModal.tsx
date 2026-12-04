@@ -149,8 +149,10 @@ const RenameModal = ({
               }}
               className='pl-[20px] pr-[64px] h-[44px] font-medium text-[13px] text-grayscale-950 bg-green-050 border border-green-500 rounded-[20px]'
             />
+            {/* 온보딩 입력칸과 같이, 비어 있으면 회색·값이 있으면 초록 */}
             <Text
-              className='absolute right-[20px] font-medium text-[13px] text-green-500'
+              className='absolute right-[20px] font-medium text-[13px]'
+              style={{ color: value.trim() ? '#0FD380' : '#BABABA' }}
               pointerEvents='none'
             >
               {value.length}/{maxLength}
