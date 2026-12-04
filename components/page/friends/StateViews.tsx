@@ -40,7 +40,10 @@ export function ErrorView({
 }
 
 interface EmptyStateProps {
-  image: ImageSourcePropType;
+  /** 위쪽 일러스트(100×100). icon을 주면 쓰지 않는다. */
+  image?: ImageSourcePropType;
+  /** 일러스트 대신 쓸 작은 아이콘 (예: 차단 관리의 36px 아이콘). 글자와 간격이 12로 좁아진다. */
+  icon?: ReactNode;
   title: string;
   description: string;
   /** 있으면 아래에 초록 버튼을 띄운다 (예: 친구 초대하기) */
@@ -49,9 +52,10 @@ interface EmptyStateProps {
   onRefresh: () => void;
 }
 
-/** 일러스트 + 제목 + 설명 (+ 버튼). 아래로 당겨 새로고침할 수 있다. */
+/** 일러스트(또는 아이콘) + 제목 + 설명 (+ 버튼). 아래로 당겨 새로고침할 수 있다. */
 export function EmptyState({
   image,
+  icon,
   title,
   description,
   action,
@@ -66,8 +70,8 @@ export function EmptyState({
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <Image source={image} style={styles.image} />
-      <View style={styles.texts}>
+      {icon ?? (image && <Image source={image} style={styles.image} />)}
+      <View style={[styles.texts, !!icon && styles.textsUnderIcon]}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.description}>{description}</Text>
       </View>
@@ -129,6 +133,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     rowGap: 8,
     marginTop: 20,
+  },
+  textsUnderIcon: {
+    marginTop: 12,
   },
   title: {
     fontSize: 18,

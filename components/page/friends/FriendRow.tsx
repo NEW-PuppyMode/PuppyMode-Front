@@ -1,6 +1,14 @@
 import { getProfileDogImage } from '@/utils/dogMapper';
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 interface Props {
   username: string;
@@ -14,6 +22,8 @@ interface Props {
   right?: ReactNode;
   /** 카드를 눌렀을 때 (없으면 눌리지 않는 카드). 오른쪽 버튼은 각자 따로 눌린다. */
   onPress?: () => void;
+  /** 카드 겉모양 덮어쓰기 (예: 차단 관리의 구분선 줄) */
+  style?: StyleProp<ViewStyle>;
 }
 
 /** 받은 요청·내 친구 목록이 함께 쓰는 한 줄 카드 */
@@ -26,10 +36,11 @@ export function FriendRow({
   subTextColor = '#868686',
   right,
   onPress,
+  style,
 }: Props) {
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, style]}
       onPress={onPress}
       disabled={!onPress}
       activeOpacity={0.7}

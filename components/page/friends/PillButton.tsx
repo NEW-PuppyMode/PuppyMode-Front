@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 
-type Variant = 'primary' | 'gray' | 'disabled';
+type Variant = 'primary' | 'gray' | 'neutral' | 'disabled';
 
 interface Props {
   label: string;
@@ -8,7 +8,10 @@ interface Props {
   onPress?: () => void;
 }
 
-/** 친구 목록의 둥근 버튼: 수락(primary) · 거절(gray) · 응원하기(primary) · 응원 보냄(disabled) */
+/**
+ * 친구 목록의 둥근 버튼: 수락(primary) · 거절(gray) · 응원하기(primary) · 응원 보냄(disabled)
+ * · 차단 해제(neutral, 거절보다 진한 회색 글자)
+ */
 export function PillButton({ label, variant = 'primary', onPress }: Props) {
   const disabled = variant === 'disabled';
   return (
@@ -28,6 +31,7 @@ export function PillButton({ label, variant = 'primary', onPress }: Props) {
 const LABEL_COLOR = {
   primary: { color: '#FBFFFC' },
   gray: { color: '#9D9D9D' },
+  neutral: { color: '#777777' },
   disabled: { color: '#C1C1C1' },
 } as const;
 

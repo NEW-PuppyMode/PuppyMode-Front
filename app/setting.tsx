@@ -194,6 +194,10 @@ const Setting = () => {
         )}
 
         <SettingBtn
+          title='친구 차단 관리'
+          onPress={() => router.push('/blocked_friends')}
+        />
+        <SettingBtn
           title='이용약관'
           onPress={() => router.push('/policy/terms')}
         />

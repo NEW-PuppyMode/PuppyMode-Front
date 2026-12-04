@@ -235,6 +235,10 @@ export default function RootLayout() {
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen
+                  name='blocked_friends'
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
                   name='delete_account'
                   options={{ headerShown: false }}
                 />

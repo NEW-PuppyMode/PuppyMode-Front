@@ -34,7 +34,7 @@ import { delay, http, HttpResponse } from 'msw';
  *       최짱짱      오늘 안 마심                  → 오늘은 안 마심 · 버튼 없음
  *       하어제      어제 마심, 오늘 안 마심        → 어제 한 잔 · 응원하기
  *   · 받은 응원 4건 (오늘 사라짐 / 내일 사라짐, 안 읽음 2 · 읽음 2, 최짱짱에게 2건)
- *   · 차단 1명 (김차단)
+ *   · 차단 3명 (이차단, 김차단(이름 한 글자), 박차단(긴 이름))
  *   · 친구 코드 입력 (내 코드 4829)
  *       0000 → 존재하지 않는 코드 (FRIEND4041)    4829 → 내 코드 (FRIEND4001)
  *       1111 → 이미 친구 (FRIEND4091)             2222 → 이미 요청함 (FRIEND4092)
@@ -225,6 +225,22 @@ const USERS = {
     level: 3,
     code: '81081',
   },
+  박차단: {
+    userId: 82,
+    username: '박차단차단차단차단차',
+    puppyName: '보리',
+    puppyType: 'SHIBA',
+    level: 7,
+    code: '82082',
+  },
+  이차단: {
+    userId: 83,
+    username: '이차단',
+    puppyName: '초코',
+    puppyType: 'POODLE',
+    level: 2,
+    code: '83083',
+  },
 } satisfies Record<string, MockUser>;
 
 const friend = (
@@ -300,15 +316,20 @@ const DEFAULT_CHEERS = () => [
   cheer(204, USERS.최짱짱, 'COMFORT', '그래 마실 수도 있지', 22, 'TODAY', true),
 ];
 
+const blocked = (user: MockUser, blockedHoursAgo: number): BlockedUser => ({
+  userId: user.userId,
+  username: user.username,
+  puppyName: user.puppyName,
+  level: user.level,
+  puppyType: user.puppyType,
+  blockedAt: hoursAgo(blockedHoursAgo),
+});
+
+// 최근에 차단한 순서
 const DEFAULT_BLOCKS = (): BlockedUser[] => [
-  {
-    userId: USERS.김차단.userId,
-    username: USERS.김차단.username,
-    puppyName: USERS.김차단.puppyName,
-    level: USERS.김차단.level,
-    puppyType: USERS.김차단.puppyType,
-    blockedAt: hoursAgo(48),
-  },
+  blocked(USERS.이차단, 3),
+  blocked(USERS.김차단, 48),
+  blocked(USERS.박차단, 120),
 ];
 
 // 분류 값 중 'PRANK'만 문서로 확인됐다. 'COMFORT'·'CHEER'는 목에서만 쓰는 임시 값이다.
