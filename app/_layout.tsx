@@ -231,6 +231,10 @@ export default function RootLayout() {
                 <Stack.Screen name='setting' options={{ headerShown: false }} />
                 <Stack.Screen name='friends' options={{ headerShown: false }} />
                 <Stack.Screen
+                  name='policy/[type]'
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
                   name='delete_account'
                   options={{ headerShown: false }}
                 />

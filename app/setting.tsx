@@ -1,6 +1,5 @@
 import ChevronLeftImage from '@/assets/images/chevron_left.png';
 import DefaultModal from '@/components/common/DefaultModal';
-import PolicyModal from '@/components/page/setting/PolicyModal';
 import RenameModal from '@/components/page/setting/RenameModal';
 import SettingBtn from '@/components/page/setting/SettingBtn';
 import {
@@ -8,7 +7,6 @@ import {
   SettingSectionHeader,
 } from '@/components/page/setting/SettingSection';
 import { APP_VERSION } from '@/constants/appVersion';
-import { POLICY_MESSAGES } from '@/constants/messages';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRenamePuppyMutation } from '@/hooks/mutations/useRenamePuppyMutation';
 import { useRenameUserMutation } from '@/hooks/mutations/useRenameUserMutation';
@@ -43,11 +41,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const Setting = () => {
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
-  const [policyModalVisible, setPolicyModalVisible] = useState(false);
-  const [policyModalType, setPolicyModalType] = useState<
-    'terms_of_uses' | 'privacy_policies'
-  >('terms_of_uses');
-
   const [signOutModalVisible, setSignOutModalVisible] = useState(false);
   const [puppyNameModalVisible, setPuppyNameModalVisible] = useState(false);
   const [userNameModalVisible, setUserNameModalVisible] = useState(false);
@@ -202,17 +195,11 @@ const Setting = () => {
 
         <SettingBtn
           title='이용약관'
-          onPress={() => {
-            setPolicyModalVisible(true);
-            setPolicyModalType('terms_of_uses');
-          }}
+          onPress={() => router.push('/policy/terms')}
         />
         <SettingBtn
           title='개인정보 처리방침'
-          onPress={() => {
-            setPolicyModalVisible(true);
-            setPolicyModalType('privacy_policies');
-          }}
+          onPress={() => router.push('/policy/privacy')}
         />
 
         <SettingDivider />
@@ -255,14 +242,6 @@ const Setting = () => {
         isPending={isRenamingPuppy}
       />
 
-      <PolicyModal
-        title={
-          policyModalType === 'terms_of_uses' ? '이용약관' : '개인정보 처리방침'
-        }
-        content={POLICY_MESSAGES[policyModalType]}
-        visible={policyModalVisible}
-        setPolicyModalVisible={setPolicyModalVisible}
-      />
       <DefaultModal
         visible={signOutModalVisible}
         setVisible={setSignOutModalVisible}
