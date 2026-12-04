@@ -274,6 +274,15 @@ const Setting = () => {
 
           <View className='flex-row justify-between'>
             <TouchableOpacity
+              className='w-[148px] h-[48px] rounded-[5px] border border-green-500 items-center justify-center'
+              onPress={() => setSignOutModalVisible(false)}
+              activeOpacity={0.75}
+            >
+              <Text className='font-medium text-[12px] text-green-500'>
+                취소
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={async () => {
                 setSignOutModalVisible(false);
                 // AuthContext.logout은 탈퇴에서도 쓰이므로, 사용자가 직접 로그아웃한
@@ -286,19 +295,11 @@ const Setting = () => {
                   queryKey: PUPPY_QUERY_KEYS.puppyInfo,
                 });
               }}
-              className='w-[148px] h-[48px] rounded-[5px] border border-green-500 items-center justify-center'
-            >
-              <Text className='font-medium text-[12px] text-green-500'>
-                확인
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
               className='w-[148px] h-[48px] rounded-[5px] bg-green-500 items-center justify-center'
-              onPress={() => setSignOutModalVisible(false)}
               activeOpacity={0.75}
             >
               <Text className='font-medium text-[12px] text-green-050'>
-                취소
+                확인
               </Text>
             </TouchableOpacity>
           </View>

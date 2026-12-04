@@ -134,7 +134,8 @@ const RenameModal = ({
             {description}
           </Text>
 
-          <View className='py-[16px] w-full'>
+          {/* 입력칸 오른쪽 안에 글자 수(현재/최대)를 겹쳐 보여준다. */}
+          <View className='justify-center py-[16px] w-full'>
             <TextInput
               ref={inputRef}
               value={value}
@@ -146,8 +147,14 @@ const RenameModal = ({
               onSubmitEditing={() => {
                 if (canSave) onSave(value.trim());
               }}
-              className='px-[20px] h-[44px] font-medium text-[13px] text-grayscale-950 bg-green-050 border border-green-500 rounded-[20px]'
+              className='pl-[20px] pr-[64px] h-[44px] font-medium text-[13px] text-grayscale-950 bg-green-050 border border-green-500 rounded-[20px]'
             />
+            <Text
+              className='absolute right-[20px] font-medium text-[13px] text-green-500'
+              pointerEvents='none'
+            >
+              {value.length}/{maxLength}
+            </Text>
           </View>
 
           <View className='flex-row gap-[10px] h-[58px]'>
