@@ -235,6 +235,10 @@ export default function RootLayout() {
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen
+                  name='notification_setting'
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
                   name='blocked_friends'
                   options={{ headerShown: false }}
                 />

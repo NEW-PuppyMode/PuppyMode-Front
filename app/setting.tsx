@@ -10,28 +10,19 @@ import { APP_VERSION } from '@/constants/appVersion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRenamePuppyMutation } from '@/hooks/mutations/useRenamePuppyMutation';
 import { useRenameUserMutation } from '@/hooks/mutations/useRenameUserMutation';
-import { useEnableNotifications } from '@/hooks/notifications/useEnableNotifications';
-import {
-  useNotificationSettingQuery,
-  useUpdateNotificationSettingMutation,
-} from '@/hooks/queries/useNotificationSettingQuery';
 import {
   PUPPY_QUERY_KEYS,
   usePuppyInfoQuery,
 } from '@/hooks/queries/usePuppyInfoQuery';
 import { logEvent } from '@/utils/analytics';
-import messaging from '@react-native-firebase/messaging';
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import {
   Alert,
-  AppState,
   Image,
-  Linking,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -51,38 +42,6 @@ const Setting = () => {
     useRenamePuppyMutation();
   const { mutate: renameUser, isPending: isRenamingUser } =
     useRenameUserMutation();
-  const { data: notificationSetting } = useNotificationSettingQuery();
-  const { mutate: updateNotificationSetting } =
-    useUpdateNotificationSettingMutation();
-  const { requestAndEnable } = useEnableNotifications();
-
-  const [hasNotifPermission, setHasNotifPermission] = useState(false);
-
-  const checkPermission = useCallback(async () => {
-    const status = await messaging().hasPermission();
-    setHasNotifPermission(
-      status === messaging.AuthorizationStatus.AUTHORIZED ||
-        status === messaging.AuthorizationStatus.PROVISIONAL,
-    );
-  }, []);
-
-  // 화면 진입 시, 그리고 OS 설정에서 권한을 바꾸고 앱으로 복귀했을 때
-  // OS 권한 상태를 다시 읽어 안내 배너를 최신으로 유지한다.
-  useFocusEffect(
-    useCallback(() => {
-      checkPermission();
-      const subscription = AppState.addEventListener('change', (nextState) => {
-        if (nextState === 'active') {
-          checkPermission();
-        }
-      });
-      return () => subscription.remove();
-    }, [checkPermission]),
-  );
-
-  // OS 권한은 거부됐는데 서버 설정은 켜져 있는 상태(조용한 실패, 토글은 ON).
-  const showPermissionNotice =
-    !hasNotifPermission && !!notificationSetting?.receiveNotifications;
 
   const notifyRenameFailed = () => {
     Alert.alert('이름을 바꾸지 못했어요', '잠시 후 다시 시도해 주세요.', [
@@ -104,14 +63,6 @@ const Setting = () => {
     });
   };
 
-  const handleNotificationToggle = (value: boolean) => {
-    if (value && !hasNotifPermission) {
-      requestAndEnable();
-      return;
-    }
-    updateNotificationSetting({ receiveNotifications: value });
-  };
-
   // useEffect(() => {
   //   crashlytics().log('screen: /setting mounted');
   // }, []);
@@ -126,7 +77,8 @@ const Setting = () => {
           paddingHorizontal: 8,
           paddingVertical: 16,
           width: '100%',
-          height: 60,
+          // 기본 글자 크기에서는 60, 글자가 커지면 그만큼 늘어난다.
+          minHeight: 60,
         }}
       >
         <TouchableOpacity onPress={() => router.back()} className='px-[8px]'>
@@ -170,29 +122,10 @@ const Setting = () => {
         <SettingDivider />
 
         <SettingSectionHeader title='일반' />
-        <View style={styles.view}>
-          <Text style={styles.text}>알림 수신</Text>
-          <Switch
-            value={notificationSetting?.receiveNotifications ?? false}
-            onValueChange={handleNotificationToggle}
-            trackColor={{ false: '#E0E0E0', true: '#00A775' }}
-            thumbColor='#ffffff'
-          />
-        </View>
-
-        {showPermissionNotice && (
-          <TouchableOpacity
-            style={styles.permissionNotice}
-            activeOpacity={0.7}
-            onPress={() => Linking.openSettings()}
-          >
-            <Text style={styles.permissionNoticeText}>
-              기기 알림이 꺼져 있어 알림을 받을 수 없어요.
-            </Text>
-            <Text style={styles.permissionNoticeAction}>설정 열기</Text>
-          </TouchableOpacity>
-        )}
-
+        <SettingBtn
+          title='알림 설정'
+          onPress={() => router.push('/notification_setting')}
+        />
         <SettingBtn
           title='친구 차단 관리'
           onPress={() => router.push('/blocked_friends')}
@@ -250,14 +183,15 @@ const Setting = () => {
         visible={signOutModalVisible}
         setVisible={setSignOutModalVisible}
       >
-        <View className='justify-between p-[15px] pt-[35px] w-[336px] h-[154px] bg-white rounded-[10px]'>
+        {/* 높이는 최소값만 둬서 글자가 커지면 카드·버튼이 함께 늘어난다. */}
+        <View className='justify-between p-[15px] pt-[35px] w-[336px] min-h-[154px] bg-white rounded-[10px]'>
           <Text className='text-center font-semibold text-[18px] text-grayscale-700'>
             정말 로그아웃을 하시겠습니까?
           </Text>
 
           <View className='flex-row justify-between'>
             <TouchableOpacity
-              className='w-[148px] h-[48px] rounded-[5px] border border-green-500 items-center justify-center'
+              className='w-[148px] min-h-[48px] rounded-[5px] border border-green-500 items-center justify-center'
               onPress={() => setSignOutModalVisible(false)}
               activeOpacity={0.75}
             >
@@ -278,7 +212,7 @@ const Setting = () => {
                   queryKey: PUPPY_QUERY_KEYS.puppyInfo,
                 });
               }}
-              className='w-[148px] h-[48px] rounded-[5px] bg-green-500 items-center justify-center'
+              className='w-[148px] min-h-[48px] rounded-[5px] bg-green-500 items-center justify-center'
               activeOpacity={0.75}
             >
               <Text className='font-medium text-[12px] text-green-050'>
@@ -315,25 +249,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '400',
     lineHeight: 22,
-  },
-  permissionNotice: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    backgroundColor: '#FFF4F4',
-  },
-  permissionNoticeText: {
-    flex: 1,
-    color: '#D14343',
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  permissionNoticeAction: {
-    marginLeft: 12,
-    color: '#D14343',
-    fontSize: 13,
-    fontWeight: '600',
   },
 });
