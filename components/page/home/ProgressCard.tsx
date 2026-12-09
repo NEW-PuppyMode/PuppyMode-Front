@@ -25,7 +25,15 @@ interface Props {
   puppyName: string;
   percent: number;
   levelUpEvent?: LevelUpEvent | null;
+  /**
+   * 바깥 클래스(크기·여백·배경). 미지정 시 홈 상단 카드 안에 들어가는 모양(배경·여백 없음).
+   * 경험치 획득 화면(ExpGainCard)처럼 다른 곳에서 쓸 때 여백·배경을 준다.
+   */
+  className?: string;
 }
+
+// 홈에서는 배경·여백을 감싸는 카드(HomeStatusCard)가 가지므로 기본은 비워 둔다.
+const DEFAULT_CLASS_NAME = 'flex-1 bg-transparent';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -40,6 +48,7 @@ export function ProgressCard({
   puppyName,
   percent,
   levelUpEvent,
+  className = DEFAULT_CLASS_NAME,
 }: Props) {
   // 바 채움 정도(0~100). 퍼센트 숫자 텍스트도 이 값을 따라간다.
   const progress = useSharedValue(percent);
@@ -102,7 +111,7 @@ export function ProgressCard({
   });
 
   return (
-    <ThemedView className='flex-1 bg-transparent' style={{ rowGap: 10 }}>
+    <ThemedView className={className} style={{ rowGap: 10 }}>
       <ThemedView className='flex-row items-center bg-transparent'>
         <ThemedView
           className='bg-green-500 px-2 rounded-full'
