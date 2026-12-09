@@ -117,7 +117,7 @@ export function ProgressCard({
           className='bg-green-500 px-2 rounded-full'
           style={{ flexShrink: 0 }}
         >
-          <ThemedText style={styles.levelText}>Level {displayLevel}</ThemedText>
+          <ThemedText style={styles.levelText}>Lv.{displayLevel}</ThemedText>
         </ThemedView>
         <ThemedText
           style={styles.nameText}

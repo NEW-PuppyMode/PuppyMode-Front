@@ -58,7 +58,7 @@ export function FriendRow({
               {username}
             </Text>
             <Text style={styles.meta}>
-              {puppyName} · LV.{level}
+              {puppyName} · Lv.{level}
             </Text>
           </View>
           {!!subText && (
