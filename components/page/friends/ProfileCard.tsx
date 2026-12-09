@@ -1,6 +1,7 @@
 import BlockIcon from '@/assets/icons/friends/ic_block.svg';
 import MoreIcon from '@/assets/icons/friends/ic_more.svg';
 import ReportIcon from '@/assets/icons/friends/ic_report.svg';
+import UserMinusIcon from '@/assets/icons/friends/ic_user_minus.svg';
 import { PopupButton } from '@/components/page/friends/PopupButton';
 import { PopupCard } from '@/components/page/friends/PopupCard';
 import { useFriendProfileQuery } from '@/hooks/queries/useSocialQuery';
@@ -38,6 +39,8 @@ interface Props {
   fetchLatest: boolean;
   onClose: () => void;
   onReport: () => void;
+  /** 없으면 메뉴에 친구 삭제를 보여주지 않는다. (받은 요청은 아직 친구가 아니다) */
+  onDelete?: () => void;
   /** 없으면 메뉴에 차단하기를 보여주지 않는다. (차단 API는 친구만 가능) */
   onBlock?: () => void;
 }
@@ -53,6 +56,7 @@ export function ProfileCard({
   fetchLatest,
   onClose,
   onReport,
+  onDelete,
   onBlock,
 }: Props) {
   const { data: profile } = useFriendProfileQuery(
@@ -137,6 +141,25 @@ export function ProfileCard({
 
       {isMenuOpen && (
         <View style={styles.menu}>
+          {onDelete && (
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => selectMenu(onDelete)}
+              activeOpacity={0.7}
+            >
+              {/* 아이콘 파일이 20 칸 안의 그림 부분만이라, 디자인의 칸 안 위치에 놓는다. */}
+              <View style={styles.menuIconSlot}>
+                <UserMinusIcon
+                  width={16.9333}
+                  height={18.275}
+                  style={styles.userMinusIcon}
+                />
+              </View>
+              <Text style={[styles.menuLabel, styles.grayLabel]}>
+                친구 삭제
+              </Text>
+            </TouchableOpacity>
+          )}
           {onBlock && (
             <TouchableOpacity
               style={styles.menuItem}
@@ -259,6 +282,16 @@ const styles = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 20,
     paddingVertical: 10,
+  },
+  menuIconSlot: {
+    width: 20,
+    height: 20,
+  },
+  // 디자인 값: 20 칸 아래에서 0.52, 왼쪽에서 1.2
+  userMinusIcon: {
+    position: 'absolute',
+    left: 1.2,
+    bottom: 0.52,
   },
   menuLabel: {
     fontSize: 16,

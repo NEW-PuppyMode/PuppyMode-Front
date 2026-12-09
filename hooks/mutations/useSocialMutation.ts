@@ -159,7 +159,7 @@ export const useRejectFriendRequestMutation = () => {
 
 // ── 친구 ──────────────────────────────────────────────────
 
-// 친구 삭제 화면은 아직 기획 전이라 화면에 연결하지 않았다.
+// 친구 삭제: 친구 목록·받은 응원에서 그 친구를 바로 뺀다. (실패하면 되돌린다)
 export const useDeleteFriendMutation = () => {
   const queryClient = useQueryClient();
   const keys = [

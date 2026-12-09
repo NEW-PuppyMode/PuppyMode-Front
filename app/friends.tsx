@@ -26,7 +26,7 @@ export default function FriendsScreen() {
   // + 버튼·친구 초대하기 → 친구 추가 팝업
   const [isAddFriendOpen, setAddFriendOpen] = useState(false);
   const openAddFriend = () => setAddFriendOpen(true);
-  // 친구 요청 결과 안내 (임시 토스트)
+  // 친구 요청 결과·친구 삭제 안내 (임시 토스트)
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const hideToast = useCallback(() => setToastMessage(null), []);
   // 응원 보내기 팝업 대상. null이면 닫힘
@@ -68,6 +68,7 @@ export default function FriendsScreen() {
       <FriendProfileModal
         target={profileTarget}
         onClose={() => setProfileTarget(null)}
+        onFriendDeleted={() => setToastMessage('친구를 삭제했어요')}
       />
       <AddFriendModal
         visible={isAddFriendOpen}

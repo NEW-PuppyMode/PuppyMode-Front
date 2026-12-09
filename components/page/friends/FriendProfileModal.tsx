@@ -1,6 +1,7 @@
 import BlockLightIcon from '@/assets/icons/friends/ic_block_light.svg';
 import CheckLightIcon from '@/assets/icons/friends/ic_check_light.svg';
 import ReportLightIcon from '@/assets/icons/friends/ic_report_light.svg';
+import UserMinusLightIcon from '@/assets/icons/friends/ic_user_minus_light.svg';
 import { NoticeCard } from '@/components/page/friends/NoticeCard';
 import { ProfileCard } from '@/components/page/friends/ProfileCard';
 import { ChoiceList, type Choice } from '@/components/page/friends/ChoiceList';
@@ -9,6 +10,7 @@ import { Toast } from '@/components/page/friends/Toast';
 import { REPORT_MESSAGES } from '@/constants/messages';
 import {
   useBlockUserMutation,
+  useDeleteFriendMutation,
   useRejectFriendRequestMutation,
   useSendComplaintMutation,
 } from '@/hooks/mutations/useSocialMutation';
@@ -32,17 +34,24 @@ const REPORT_REASONS: Choice<ComplaintReason>[] = [
 
 /**
  * 팝업 단계
- * - profile: 프로필 (⋯ → 차단하기 / 신고하기. 받은 요청은 신고하기만)
+ * - profile: 프로필 (⋯ → 친구 삭제 / 차단하기 / 신고하기. 받은 요청은 신고하기만)
+ * - deleteConfirm: 친구 삭제 확인 → 삭제하기 → 팝업을 닫고 친구 화면에 토스트
  * - blockConfirm: 차단 확인 → 차단하기 → blockDone
  * - report: 신고 사유 선택 → 신고하기 → reportDone
  * - reportDone: 신고 접수
  *     친구: 차단 유도 → 차단하기(확인 없이 바로 차단) → blockDone
  *     받은 요청: 요청은 자동으로 거절하고, 차단할 수 없어 접수 안내만 → 확인
  * - blockDone: 차단 완료 → 확인
- * 차단 확인·신고 사유 선택에서 '닫기'(뒤로가기·바깥 누르기 포함)는 아무것도 하지 않고
+ * 삭제 확인·차단 확인·신고 사유 선택에서 '닫기'(뒤로가기·바깥 누르기 포함)는 아무것도 하지 않고
  * 그만둔 것이라 프로필로 돌아간다. 그 밖의 단계는 팝업을 닫고 친구 목록으로 돌아간다.
  */
-type Step = 'profile' | 'blockConfirm' | 'report' | 'reportDone' | 'blockDone';
+type Step =
+  | 'profile'
+  | 'deleteConfirm'
+  | 'blockConfirm'
+  | 'report'
+  | 'reportDone'
+  | 'blockDone';
 
 /** 프로필을 볼 대상: 내 친구 또는 나에게 친구 요청을 보낸 사람 */
 export type ProfileTarget =
@@ -53,6 +62,8 @@ interface Props {
   /** null이면 팝업이 닫힌다. */
   target: ProfileTarget | null;
   onClose: () => void;
+  /** 친구를 삭제했을 때. 팝업은 닫히므로 안내(토스트)는 친구 화면이 띄운다. */
+  onFriendDeleted?: () => void;
 }
 
 /**
@@ -62,7 +73,11 @@ interface Props {
  * 팝업을 닫고 새로 여는 대신 팝업 하나에서 내용만 단계별로 바꾼다.
  * (iOS는 모달이 닫히는 도중에 다른 모달을 열면 새 모달이 뜨지 않을 수 있다)
  */
-export function FriendProfileModal({ target, onClose }: Props) {
+export function FriendProfileModal({
+  target,
+  onClose,
+  onFriendDeleted,
+}: Props) {
   // 닫히는 동안 target이 null이어도 내용이 비지 않도록 마지막 값을 쓴다.
   // 차단하면 친구 목록에서 빠지지만, 완료 팝업까지는 이 값으로 계속 보여준다.
   const lastTargetRef = useRef<ProfileTarget | null>(null);
@@ -74,6 +89,8 @@ export function FriendProfileModal({ target, onClose }: Props) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const hideToast = useCallback(() => setToastMessage(null), []);
 
+  const { mutate: deleteFriend, isPending: isDeleting } =
+    useDeleteFriendMutation();
   const { mutate: blockUser, isPending: isBlocking } = useBlockUserMutation();
   const { mutate: sendComplaint, isPending: isReporting } =
     useSendComplaintMutation();
@@ -94,6 +111,19 @@ export function FriendProfileModal({ target, onClose }: Props) {
   const shown =
     shownTarget.kind === 'friend' ? shownTarget.friend : shownTarget.request;
   const name = shown.username;
+
+  // 목록에서는 바로 빠지고(낙관적 업데이트), 서버가 성공을 응답하면 팝업을 닫고 알린다.
+  // 실패하면 목록이 되돌아오고 팝업은 확인 단계에 그대로 남는다.
+  const remove = () => {
+    deleteFriend(shown.userId, {
+      onSuccess: () => {
+        onClose();
+        onFriendDeleted?.();
+      },
+      onError: () =>
+        Alert.alert('친구를 삭제하지 못했어요', '잠시 후 다시 시도해주세요.'),
+    });
+  };
 
   // 목록에서는 바로 빠지고(낙관적 업데이트), 완료 팝업은 서버가 성공을 응답한 뒤에 띄운다.
   const block = () => {
@@ -129,12 +159,13 @@ export function FriendProfileModal({ target, onClose }: Props) {
     );
   };
 
-  // 차단·신고를 그만두면 프로필로. 다시 신고하기를 눌렀을 때 사유가 남아 있지 않게 비운다.
+  // 삭제·차단·신고를 그만두면 프로필로. 다시 신고하기를 눌렀을 때 사유가 남아 있지 않게 비운다.
   const backToProfile = () => {
     setStep('profile');
     setReason(null);
   };
-  const isCancelableStep = step === 'blockConfirm' || step === 'report';
+  const isCancelableStep =
+    step === 'deleteConfirm' || step === 'blockConfirm' || step === 'report';
   // 뒤로가기·바깥 누르기도 '닫기' 버튼과 같게 동작한다.
   const dismiss = isCancelableStep ? backToProfile : onClose;
 
@@ -149,7 +180,19 @@ export function FriendProfileModal({ target, onClose }: Props) {
           fetchLatest={isFriend}
           onClose={onClose}
           onReport={() => setStep('report')}
+          onDelete={isFriend ? () => setStep('deleteConfirm') : undefined}
           onBlock={isFriend ? () => setStep('blockConfirm') : undefined}
+        />
+      )}
+
+      {step === 'deleteConfirm' && (
+        <NoticeCard
+          tone='red'
+          icon={<UserMinusLightIcon width={24} height={24} />}
+          title={`${name} 님을 친구에서 삭제할까요?`}
+          description='삭제해도 상대방에게 알림은 가지 않아요'
+          secondary={cancel}
+          primary={{ label: '삭제하기', onPress: remove, loading: isDeleting }}
         />
       )}
 
