@@ -111,6 +111,32 @@ export const getCalendarDogImage = (
     : calendarDogImages[breedKey].sober;
 };
 
+// ── 소셜(친구) 화면: 서버의 puppyType 값으로 견종을 고른다 ──
+
+type Breed = keyof typeof puppyGifs; // 'bichon' | 'poodle' | 'shiba' | 'welshcorgi'
+
+/**
+ * puppyType enum 전체 목록이 확정되지 않아 값에 견종 이름이 들어 있는지로 판단하고,
+ * 모르는 값이면 비숑으로 본다. (예: 'WELSH_CORGI'와 'WELSHCORGI' 모두 코기)
+ */
+const getBreedFromPuppyType = (puppyType: string | null | undefined): Breed => {
+  const type = (puppyType ?? '').toUpperCase();
+  if (type.includes('CORGI')) return 'welshcorgi';
+  if (type.includes('SHIBA') || type.includes('SIBA')) return 'shiba';
+  if (type.includes('POODLE')) return 'poodle';
+  return 'bichon';
+};
+
+/** 친구 목록·받은 요청·받은 응원·차단 목록의 프로필 이미지. 캘린더의 sober(초록 배경) 이미지를 쓴다. */
+export const getProfileDogImage = (
+  puppyType: string | null | undefined,
+): ImageSourcePropType => {
+  const breed = getBreedFromPuppyType(puppyType);
+  // 캘린더 이미지는 시바 키가 'siba'로 되어 있다.
+  const calendarKey = breed === 'shiba' ? 'siba' : breed;
+  return calendarDogImages[calendarKey].sober;
+};
+
 type ReactionState = 'normal' | 'angry' | 'heart';
 
 export type GrowthKey = 'growth1' | 'growth2' | 'growth3';
@@ -138,4 +164,14 @@ export const getPuppyGifSource = (
   reaction: ReactionState = 'normal',
 ): ImageSourcePropType => {
   return puppyGifs[getBreedKey(levelName)][getGrowthStage(level)][reaction];
+};
+
+/** 친구 프로필 팝업의 강아지. 레벨에 따라 홈과 같은 진화 단계 gif를 보여준다. */
+export const getFriendPuppyGifSource = (
+  puppyType: string | null | undefined,
+  level: number,
+  reaction: ReactionState = 'normal',
+): ImageSourcePropType => {
+  const breed = getBreedFromPuppyType(puppyType);
+  return puppyGifs[breed][getGrowthStage(level)][reaction];
 };

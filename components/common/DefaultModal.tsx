@@ -4,6 +4,8 @@ interface DefaultModalProps {
   children?: React.ReactNode;
   visible: boolean;
   setVisible: (visible: boolean) => void;
+  /** 열고 닫을 때 애니메이션. 기본은 fade, 바로 띄우려면 'none' */
+  animationType?: 'fade' | 'none';
 }
 
 /**
@@ -23,11 +25,16 @@ interface DefaultModalProps {
  *
  * @returns {JSX.Element}
  */
-const DefaultModal = ({ children, visible, setVisible }: DefaultModalProps) => {
+const DefaultModal = ({
+  children,
+  visible,
+  setVisible,
+  animationType = 'fade',
+}: DefaultModalProps) => {
   return (
     <Modal
       visible={visible}
-      animationType='fade'
+      animationType={animationType}
       onRequestClose={() => {
         setVisible(false);
       }}

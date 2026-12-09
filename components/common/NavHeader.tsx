@@ -9,7 +9,8 @@ const NavHeader = ({ title }: { title: string }) => {
         justifyContent: 'space-between',
         padding: 16,
         width: '100%',
-        height: 60,
+        // 기본 글자 크기에서는 60, 글자가 커지면 그만큼 늘어난다.
+        minHeight: 60,
       }}
     >
       <TouchableOpacity onPress={() => router.back()}>
@@ -19,8 +20,11 @@ const NavHeader = ({ title }: { title: string }) => {
           style={{ margin: 10 }}
         />
       </TouchableOpacity>
+      {/* 글자가 커져 제목이 길어지면 줄바꿈 대신 '…'로 줄인다. */}
       <Text
+        numberOfLines={1}
         style={{
+          flexShrink: 1,
           fontSize: 20,
           fontWeight: '600',
           lineHeight: 28,

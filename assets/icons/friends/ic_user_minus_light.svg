@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="tabler:user-minus">
+<path id="Vector" d="M7 7C7 8.06087 7.42143 9.07828 8.17157 9.82843C8.92172 10.5786 9.93913 11 11 11C12.0609 11 13.0783 10.5786 13.8284 9.82843C14.5786 9.07828 15 8.06087 15 7C15 5.93913 14.5786 4.92172 13.8284 4.17157C13.0783 3.42143 12.0609 3 11 3C9.93913 3 8.92172 3.42143 8.17157 4.17157C7.42143 4.92172 7 5.93913 7 7Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFF1F1"/>
+<path id="Vector_2" d="M5 21V19C5 17.9391 5.42143 16.9217 6.17157 16.1716C6.92172 15.4214 7.93913 15 9 15H13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFF1F1"/>
+<path id="Vector_3" d="M15 19H21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFF1F1"/>
+</g>
+</svg>

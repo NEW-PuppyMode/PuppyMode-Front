@@ -2,7 +2,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { LevelUpEvent } from '@/hooks/home/useLevelUpDetector';
 import { useEffect, useRef, useState } from 'react';
-import { TextInput, type ViewProps } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import Animated, {
   Easing,
   runOnJS,
@@ -14,10 +14,10 @@ import Animated, {
 } from 'react-native-reanimated';
 
 /**
- * 레벨 뱃지 + 강아지 이름 + 경험치 게이지 카드. (상단 바 좌측 컴포넌트바)
+ * 레벨 뱃지 + 강아지 이름 + 경험치 게이지. (상단 카드 왼쪽 영역)
  *
- * progress / displayLevel 등 상태가 전부 이 카드만을 위한 것이고 우측 아이콘 버튼과는
- * 아무것도 공유하지 않아 TopBar에서 분리했다. JSX와 애니메이션 로직은 옮기기 전과 동일하다.
+ * progress / displayLevel 등 상태가 전부 이 영역만을 위한 것이라 TopBar에서 분리했다.
+ * 배경·여백은 감싸는 카드(HomeStatusCard)가 가지고, 이 컴포넌트는 내용만 그린다.
  */
 
 interface Props {
@@ -26,15 +26,14 @@ interface Props {
   percent: number;
   levelUpEvent?: LevelUpEvent | null;
   /**
-   * 카드가 부모(TopBar) 안에서 차지한 위치. 튜토리얼이 이 카드만 스포트라이트로
-   * 띄우는 데 쓴다. 콜백이라 레이아웃에는 영향이 없다.
+   * 바깥 클래스(크기·여백·배경). 미지정 시 홈 상단 카드 안에 들어가는 모양(배경·여백 없음).
+   * 경험치 획득 화면(ExpGainCard)처럼 다른 곳에서 쓸 때 여백·배경을 준다.
    */
-  onLayout?: ViewProps['onLayout'];
-  /** 카드 컨테이너 클래스(크기·여백·배경). 미지정 시 홈 상단 바 모양. */
   className?: string;
 }
 
-const DEFAULT_CLASS_NAME = 'flex-1 px-4 py-3 rounded-2xl bg-cream-200';
+// 홈에서는 배경·여백을 감싸는 카드(HomeStatusCard)가 가지므로 기본은 비워 둔다.
+const DEFAULT_CLASS_NAME = 'flex-1 bg-transparent';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -49,7 +48,6 @@ export function ProgressCard({
   puppyName,
   percent,
   levelUpEvent,
-  onLayout,
   className = DEFAULT_CLASS_NAME,
 }: Props) {
   // 바 채움 정도(0~100). 퍼센트 숫자 텍스트도 이 값을 따라간다.
@@ -113,14 +111,20 @@ export function ProgressCard({
   });
 
   return (
-    <ThemedView className={className} onLayout={onLayout}>
-      <ThemedView className='flex-row items-center mb-2 bg-transparent'>
-        <ThemedView className='bg-green-500 px-2 py-1 rounded-full'>
-          <ThemedText className='text-white text-xs font-semibold'>
-            Level {displayLevel}
-          </ThemedText>
+    <ThemedView className={className} style={{ rowGap: 10 }}>
+      <ThemedView className='flex-row items-center bg-transparent'>
+        <ThemedView
+          className='bg-green-500 px-2 rounded-full'
+          style={{ flexShrink: 0 }}
+        >
+          <ThemedText style={styles.levelText}>Lv.{displayLevel}</ThemedText>
         </ThemedView>
-        <ThemedText className='ml-2 text-sm text-gray-600'>
+        <ThemedText
+          style={styles.nameText}
+          numberOfLines={1}
+          ellipsizeMode='tail'
+          className='flex-1 ml-2'
+        >
           {puppyName}
         </ThemedText>
         <AnimatedTextInput
@@ -129,22 +133,45 @@ export function ProgressCard({
           underlineColorAndroid='transparent'
           defaultValue={`${Math.round(percent)}%`}
           animatedProps={percentProps}
-          style={{
-            marginLeft: 'auto',
-            padding: 0,
-            color: '#21D08A',
-            fontSize: 12,
-            fontWeight: '700',
-            textAlign: 'right',
-          }}
+          style={styles.percentText}
         />
       </ThemedView>
-      <ThemedView className='bg-green-100 h-2 rounded-full overflow-hidden'>
+      <ThemedView
+        className='bg-green-100 h-2 overflow-hidden'
+        style={{ borderRadius: 4 }}
+      >
         <Animated.View
-          className='bg-green-500 h-2 rounded-full'
-          style={barStyle}
+          className='bg-green-500 h-2'
+          style={[{ borderRadius: 4 }, barStyle]}
         />
       </ThemedView>
     </ThemedView>
   );
 }
+
+// 디자인 타이포: Bold/8 · Bold/12 · Black/12 (줄 높이 17.6)
+const styles = StyleSheet.create({
+  levelText: {
+    color: '#FFFFFF',
+    fontSize: 8,
+    lineHeight: 17.6,
+    fontWeight: '700',
+  },
+  nameText: {
+    color: '#868686',
+    fontSize: 12,
+    lineHeight: 17.6,
+    fontWeight: '700',
+  },
+  percentText: {
+    flexShrink: 0,
+    paddingLeft: 8,
+    paddingVertical: 0,
+    paddingRight: 0,
+    color: '#0FD380',
+    fontSize: 12,
+    lineHeight: 17.6,
+    fontWeight: '900',
+    textAlign: 'right',
+  },
+});
