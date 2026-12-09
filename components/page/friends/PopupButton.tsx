@@ -120,7 +120,8 @@ export function PopupButtonRow({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   button: {
     alignSelf: 'stretch',
-    height: 48,
+    // 기본 글자 크기에서는 48, 글자가 커지면 그만큼 늘어난다.
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

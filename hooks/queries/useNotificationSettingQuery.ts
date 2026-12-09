@@ -50,17 +50,33 @@ export const useUpdateNotificationSettingMutation = () => {
       return { previous };
     },
     onError: (_err, _change, context) => {
-      queryClient.setQueryData(QUERY_KEYS.notificationSetting, context?.previous);
+      queryClient.setQueryData(
+        QUERY_KEYS.notificationSetting,
+        context?.previous,
+      );
     },
     onSuccess: (data, _change, context) => {
       queryClient.setQueryData(QUERY_KEYS.notificationSetting, data);
 
       // 로그인할 때마다 registerTokenAndEnable이 true로 다시 저장하므로, 값이
       // 실제로 바뀐 경우에만 남긴다. 이전 값을 모르면 "변경"이라 할 수 없어 건너뛴다.
-      const before = context?.previous?.receiveNotifications;
-      if (before !== undefined && before !== data.receiveNotifications) {
+      // 음주 기록 알림은 기존 통계와 이어지도록 이벤트 이름을 그대로 두고,
+      // 친구 알림은 별도 이벤트로 남긴다.
+      const previous = context?.previous;
+      if (
+        previous &&
+        previous.receiveNotifications !== data.receiveNotifications
+      ) {
         logEvent('notification_setting_changed', {
           enabled: data.receiveNotifications,
+        });
+      }
+      if (
+        previous &&
+        previous.receiveFriendNotifications !== data.receiveFriendNotifications
+      ) {
+        logEvent('friend_notification_setting_changed', {
+          enabled: data.receiveFriendNotifications,
         });
       }
     },

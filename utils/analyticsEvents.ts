@@ -78,7 +78,10 @@ export type AnalyticsEventMap = {
   monthly_report_viewed: { goal_status: 'ACHIEVED' | 'FAILED' };
 
   // ===== 설정 및 알림 =====
+  /** 음주 기록 알림 스위치 (예전 '알림 수신'과 같은 값이라 이름을 유지한다) */
   notification_setting_changed: { enabled: boolean };
+  /** 친구 알림(친구 요청·응원) 스위치 */
+  friend_notification_setting_changed: { enabled: boolean };
   notification_permission_responded: { granted: boolean };
 };
 

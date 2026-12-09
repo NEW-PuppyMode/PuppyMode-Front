@@ -147,7 +147,7 @@ const RenameModal = ({
               onSubmitEditing={() => {
                 if (canSave) onSave(value.trim());
               }}
-              className='pl-[20px] pr-[64px] h-[44px] font-medium text-[13px] text-grayscale-950 bg-green-050 border border-green-500 rounded-[20px]'
+              className='pl-[20px] pr-[64px] min-h-[44px] font-medium text-[13px] text-grayscale-950 bg-green-050 border border-green-500 rounded-[20px]'
             />
             {/* 온보딩 입력칸과 같이, 비어 있으면 회색·값이 있으면 초록 */}
             <Text
@@ -159,10 +159,11 @@ const RenameModal = ({
             </Text>
           </View>
 
-          <View className='flex-row gap-[10px] h-[58px]'>
+          {/* 높이는 최소값만 둬서 글자가 커지면 입력칸·버튼이 함께 늘어난다. */}
+          <View className='flex-row gap-[10px] min-h-[58px]'>
             <TouchableOpacity
               onPress={() => setVisible(false)}
-              className='w-[148px] h-[48px] rounded-[5px] bg-grayscale-50 items-center justify-center'
+              className='w-[148px] min-h-[48px] rounded-[5px] bg-grayscale-50 items-center justify-center'
               activeOpacity={0.75}
             >
               <Text className='font-medium text-[12px] text-grayscale-500'>
@@ -172,7 +173,7 @@ const RenameModal = ({
             <TouchableOpacity
               onPress={() => onSave(value.trim())}
               disabled={!canSave}
-              className={`w-[148px] h-[48px] rounded-[5px] bg-green-500 items-center justify-center ${
+              className={`w-[148px] min-h-[48px] rounded-[5px] bg-green-500 items-center justify-center ${
                 canSave ? '' : 'opacity-40'
               }`}
               activeOpacity={0.75}

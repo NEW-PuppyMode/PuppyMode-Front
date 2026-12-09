@@ -35,8 +35,9 @@ export function FriendsHeader({ onPressAdd }: Props) {
 }
 
 const styles = StyleSheet.create({
+  // 기본 글자 크기에서는 60, 글자가 커지면 그만큼 늘어난다.
   header: {
-    height: 60,
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

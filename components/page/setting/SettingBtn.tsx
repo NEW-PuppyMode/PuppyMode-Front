@@ -17,8 +17,13 @@ const SettingBtn = ({ title, onPress, value, hideBorder }: SettingBtnProps) => {
       style={[styles.button, hideBorder && styles.noBorder]}
     >
       <Text style={styles.text}>{title}</Text>
+      {/* 글자가 커지면 오른쪽 값(이름)이 남는 폭만 쓰고 넘치면 '…'로 줄인다. */}
       <View style={styles.right}>
-        {!!value && <Text style={styles.text}>{value}</Text>}
+        {!!value && (
+          <Text style={[styles.text, styles.value]} numberOfLines={1}>
+            {value}
+          </Text>
+        )}
         <RightArrowIcon width={6} height={12} />
       </View>
     </TouchableOpacity>
@@ -32,6 +37,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    columnGap: 16,
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: '#F8F8F8',
@@ -40,9 +46,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   right: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
+  },
+  value: {
+    flexShrink: 1,
   },
   text: {
     color: '#282828',
