@@ -7,10 +7,11 @@ import { ThemedView } from '@/components/ThemedView';
 import { LevelUpEvent } from '@/hooks/home/useLevelUpDetector';
 import { router } from 'expo-router';
 import {
+  type StyleProp,
   StyleSheet,
   TouchableOpacity,
   View,
-  type ViewProps,
+  type ViewStyle,
 } from 'react-native';
 
 interface CardProps {
@@ -20,13 +21,13 @@ interface CardProps {
   levelUpEvent?: LevelUpEvent | null;
   /** 받은 친구 요청이나 안 읽은 응원이 있으면 친구 아이콘에 빨간 점을 띄운다. */
   hasFriendBadge?: boolean;
-  /** 카드의 위치. 튜토리얼이 카드를 스포트라이트로 띄우는 데 쓴다. 레이아웃엔 영향 없음. */
-  onLayout?: ViewProps['onLayout'];
+  /** 카드 배경·그림자 덮어쓰기. 튜토리얼 팝업 3번이 Figma대로 흰 배경·초록 그림자를 준다. */
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
  * 홈 상단 카드: 경험치(왼쪽) | 친구·캘린더·설정 아이콘(오른쪽).
- * 튜토리얼 5번 스텝이 이 카드를 그대로 복제해 띄우므로 TopBar와 따로 내보낸다.
+ * 튜토리얼 팝업 3번이 이 카드를 축소해 쓰므로 TopBar와 따로 내보낸다.
  */
 export function HomeStatusCard({
   level,
@@ -34,12 +35,12 @@ export function HomeStatusCard({
   percent,
   levelUpEvent,
   hasFriendBadge = false,
-  onLayout,
+  style,
 }: CardProps) {
   const FriendIcon = hasFriendBadge ? PeopleBadgeIcon : PeopleIcon;
 
   return (
-    <View style={styles.card} onLayout={onLayout}>
+    <View style={[styles.card, style]}>
       <ProgressCard
         level={level}
         puppyName={puppyName}

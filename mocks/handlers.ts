@@ -25,6 +25,7 @@ import {
   socialNoCheersHandlers,
   socialRequestsOnlyHandlers,
 } from './api/social';
+import { tutorialHandlers } from './api/tutorial';
 
 /**
  * 특정 상황을 재현하는 목 묶음. .env의 EXPO_PUBLIC_MOCK_SCENARIO로 고른다.
@@ -44,12 +45,13 @@ import {
  * - homeError: 홈 데이터 조회 실패 → 에러 화면 → 다시 시도로 복구 (mocks/api/homeError.ts)
  * - homeRecord: 홈에서 음주 기록할 때마다 레벨 +1 → 기록 리액션·레벨업·외형 변화 연출 반복 확인
  *   (mocks/api/homeRecord.ts, 시작 레벨·견종은 파일 상단 상수)
- * - onboarding: 검사만 마친 사용자의 최초 온보딩 (강아지 이름 → 내 이름 → 목표 → 홈)
+ * - onboarding: 검사만 마친 사용자의 최초 온보딩 (강아지 이름 → 내 이름 → 목표 → 튜토리얼 → 홈)
  *   (mocks/api/onboarding.ts)
  * - levelUp: 레벨 9, 50%에서 음주 기록 1번마다 경험치 40% → 경험치 바 애니메이션,
  *   레벨업·진화 연출 (mocks/api/levelUp.ts)
  * - social: 친구·요청·받은 응원·차단·신고·친구 코드 입력의 모든 경우 (mocks/api/social.ts)
  * - socialEmpty / socialRequestsOnly / socialNoCheers: 소셜 빈 화면 확인용
+ * - tutorial: 앱을 켤 때마다 튜토리얼 팝업 4장 (mocks/api/tutorial.ts, 견종은 파일 상단 상수)
  */
 const scenarios = {
   goalRenewal: [...goalRenewalHandlers, goalRenewalReportHandler('NO_GOAL')],
@@ -85,6 +87,7 @@ const scenarios = {
   socialEmpty: socialEmptyHandlers,
   socialRequestsOnly: socialRequestsOnlyHandlers,
   socialNoCheers: socialNoCheersHandlers,
+  tutorial: tutorialHandlers,
 };
 
 const scenario = process.env.EXPO_PUBLIC_MOCK_SCENARIO as
