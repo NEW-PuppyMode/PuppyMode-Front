@@ -6,7 +6,13 @@ import { ProgressCard } from '@/components/page/home/ProgressCard';
 import { ThemedView } from '@/components/ThemedView';
 import { LevelUpEvent } from '@/hooks/home/useLevelUpDetector';
 import { router } from 'expo-router';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+  type StyleProp,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 interface CardProps {
   level: number;
@@ -15,6 +21,8 @@ interface CardProps {
   levelUpEvent?: LevelUpEvent | null;
   /** 받은 친구 요청이나 안 읽은 응원이 있으면 친구 아이콘에 빨간 점을 띄운다. */
   hasFriendBadge?: boolean;
+  /** 카드 배경·그림자 덮어쓰기. 튜토리얼 팝업 3번이 Figma대로 흰 배경·초록 그림자를 준다. */
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -27,11 +35,12 @@ export function HomeStatusCard({
   percent,
   levelUpEvent,
   hasFriendBadge = false,
+  style,
 }: CardProps) {
   const FriendIcon = hasFriendBadge ? PeopleBadgeIcon : PeopleIcon;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <ProgressCard
         level={level}
         puppyName={puppyName}

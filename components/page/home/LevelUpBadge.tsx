@@ -1,6 +1,11 @@
 import LevelUpBadgeSvg from '@/assets/images/home/level-up-badge.svg';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import {
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Easing,
   runOnJS,
@@ -23,9 +28,18 @@ interface Props {
   // 레벨업 이벤트 id. 값이 바뀌면 1회 재생한다. (0이면 재생 안 함)
   trigger: number;
   onDone?: () => void;
+  /** 배지 폭. 높이는 원본 비율로 따라간다. (기본: 홈 크기) */
+  width?: number;
+  /** 배지 위치 덮어쓰기. 기본은 홈 강아지 위(상단 76%) */
+  style?: StyleProp<ViewStyle>;
 }
 
-export function LevelUpBadge({ trigger, onDone }: Props) {
+export function LevelUpBadge({
+  trigger,
+  onDone,
+  width = BADGE_WIDTH,
+  style,
+}: Props) {
   const opacity = useSharedValue(0);
   const scale = useSharedValue(0.6);
   const [visible, setVisible] = useState(false);
@@ -69,9 +83,12 @@ export function LevelUpBadge({ trigger, onDone }: Props) {
   if (!visible) return null;
 
   return (
-    <View pointerEvents='none' style={styles.overlay}>
+    <View pointerEvents='none' style={[styles.overlay, style]}>
       <Animated.View style={animatedStyle}>
-        <LevelUpBadgeSvg width={BADGE_WIDTH} height={BADGE_HEIGHT} />
+        <LevelUpBadgeSvg
+          width={width}
+          height={Math.round((width * BADGE_HEIGHT) / BADGE_WIDTH)}
+        />
       </Animated.View>
     </View>
   );

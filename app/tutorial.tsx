@@ -184,6 +184,7 @@ export default function TutorialScreen() {
               scale={scale}
               breedName={breedName}
               level={level}
+              puppyName={puppyName}
             />
           )}
         />

@@ -31,6 +31,8 @@ const SPARKLE_RISE_MS = 450; // 떠오르며 페이드인
 const SPARKLE_HOLD_MS = 900; // 잠깐 머묾
 const SPARKLE_EXIT_MS = 400; // 위로 날아가며 페이드아웃
 const SPARKLE_SCALE = 1.2; // 강아지(size) 대비 반짝이 크기 배율
+// 위 세로 이동 값이 기준으로 삼은 강아지 크기(홈). 더 작은 강아지에서는 비율대로 줄인다.
+const SPARKLE_BASE_SIZE = 288;
 
 interface Props {
   breedName: string;
@@ -73,6 +75,7 @@ export function EvolvingPuppy({
     animatingRef.current = true;
 
     const toLevel = evolveEvent.toLevel;
+    const ratio = size / SPARKLE_BASE_SIZE;
     setShownLevel(evolveEvent.fromLevel); // 베이스를 이전 외형으로 고정
 
     // --- 강아지: 페이드아웃 → 교체 → 페이드인 ---
@@ -96,16 +99,16 @@ export function EvolvingPuppy({
 
     // --- 반짝이: 강아지 뒤에서 위로 떠오름 → 배지 위치에서 잠깐 머묾 → 위로 날아가며 사라짐 ---
     setSparkleActive(true);
-    sparkleY.value = SPARKLE_START_Y;
+    sparkleY.value = SPARKLE_START_Y * ratio;
     sparkleOpacity.value = 0;
     sparkleY.value = withSequence(
-      withTiming(SPARKLE_PEAK_Y, {
+      withTiming(SPARKLE_PEAK_Y * ratio, {
         duration: SPARKLE_RISE_MS,
         easing: Easing.out(Easing.cubic),
       }),
       withDelay(
         SPARKLE_HOLD_MS,
-        withTiming(SPARKLE_EXIT_Y, {
+        withTiming(SPARKLE_EXIT_Y * ratio, {
           duration: SPARKLE_EXIT_MS,
           easing: Easing.in(Easing.cubic),
         }),
@@ -127,7 +130,7 @@ export function EvolvingPuppy({
     function finishEvolve() {
       animatingRef.current = false;
     }
-  }, [evolveEvent, puppyOpacity, sparkleOpacity, sparkleY]);
+  }, [evolveEvent, size, puppyOpacity, sparkleOpacity, sparkleY]);
 
   // 일반 동기화: 연출 중이 아니면 보여줄 외형을 현재 레벨로 맞춘다.
   // 단, 성장 단계(외형)가 바뀌는 변화는 외형 변화 연출이 전담하므로 여기서 건드리지 않는다.
