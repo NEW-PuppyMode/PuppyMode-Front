@@ -25,6 +25,7 @@ import {
   socialNoCheersHandlers,
   socialRequestsOnlyHandlers,
 } from './api/social';
+import { termsHandlers } from './api/terms';
 import { tutorialHandlers } from './api/tutorial';
 
 /**
@@ -52,6 +53,7 @@ import { tutorialHandlers } from './api/tutorial';
  * - social: 친구·요청·받은 응원·차단·신고·친구 코드 입력의 모든 경우 (mocks/api/social.ts)
  * - socialEmpty / socialRequestsOnly / socialNoCheers: 소셜 빈 화면 확인용
  * - tutorial: 앱을 켤 때마다 튜토리얼 팝업 4장 (mocks/api/tutorial.ts, 견종은 파일 상단 상수)
+ * - terms: 신규 가입자 약관 동의 화면 → 동의하면 유형 검사 (mocks/api/terms.ts)
  */
 const scenarios = {
   goalRenewal: [...goalRenewalHandlers, goalRenewalReportHandler('NO_GOAL')],
@@ -88,6 +90,7 @@ const scenarios = {
   socialRequestsOnly: socialRequestsOnlyHandlers,
   socialNoCheers: socialNoCheersHandlers,
   tutorial: tutorialHandlers,
+  terms: termsHandlers,
 };
 
 const scenario = process.env.EXPO_PUBLIC_MOCK_SCENARIO as

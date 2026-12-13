@@ -1,4 +1,8 @@
 import NavHeader from '@/components/common/NavHeader';
+import {
+  BOTTOM_FADE_HEIGHT,
+  BottomFade,
+} from '@/components/page/policy/BottomFade';
 import { PolicyDocument } from '@/components/page/policy/PolicyDocument';
 import { PRIVACY_POLICY } from '@/constants/policies/privacyPolicy';
 import { TERMS_OF_SERVICE } from '@/constants/policies/termsOfService';
@@ -26,10 +30,16 @@ export default function PolicyScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <NavHeader title={policy.title} />
-      {/* 하단 안전 영역은 비워두지 않으므로 끝에 그만큼 여백을 더한다. */}
-      <ScrollView contentContainerStyle={{ paddingBottom: bottom + 40 }}>
+      {/* 하단 안전 영역은 비워두지 않으므로 끝에 그만큼 여백을 더한다.
+          마지막 문단이 아래쪽 페이드에 가리지 않게 페이드 절반만큼 더 띄운다. */}
+      <ScrollView
+        contentContainerStyle={{
+          paddingBottom: bottom + BOTTOM_FADE_HEIGHT / 2,
+        }}
+      >
         <PolicyDocument markdown={policy.markdown} />
       </ScrollView>
+      <BottomFade />
     </SafeAreaView>
   );
 }

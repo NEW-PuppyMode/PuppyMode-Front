@@ -22,6 +22,14 @@ export function resolveNextRoute(me: MeResult): Href {
   // 기존 사용자에게 온보딩·튜토리얼을 다시 보여주는 쪽이 더 나쁜 실패다.
   const onboardingCompleted = me.onboardingCompleted ?? true;
   const tutorialShown = me.tutorialShown ?? true;
+  const termsAgreed = me.termsAgreed ?? true;
+
+  // 약관 동의는 다른 단계보다 먼저 받는다. 처음 시작하는 사람(신규 가입자,
+  // 온보딩을 중간에 그만둔 사람)은 전체 화면으로 받는다.
+  // 동의하면 termsAgreed가 true가 되어 아래 단계로 이어진다.
+  const allStepsDone =
+    puppyTestCompleted && onboardingCompleted && tutorialShown;
+  if (!termsAgreed && !allStepsDone) return '/terms';
 
   if (!puppyTestCompleted) return '/test/start';
   if (!onboardingCompleted) return '/onboarding';
