@@ -31,6 +31,8 @@ export interface KakaoLoginResponse {
  * utils/authRoute.ts 의 resolveNextRoute가 정한다.
  */
 export interface MeResult {
+  /** 현재 버전 약관(만 14세 이상, 서비스 이용약관)에 동의했는지. 약관이 바뀌면 서버가 false로 돌린다. */
+  termsAgreed?: boolean;
   /** 튜토리얼 진행 여부 */
   tutorialShown?: boolean;
   /** 강아지이름·내이름·최초 목표설정을 모두 마쳤는지 */

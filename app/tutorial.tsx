@@ -1,12 +1,6 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
-import CalendarVIcon from '@/assets/icons/home/ic_calendar_v.svg';
-import MessageIcon from '@/assets/icons/home/ic_message.svg';
-import { EvolvingPuppy } from '@/components/page/home/EvolvingPuppy';
-import { IconButton } from '@/components/page/home/IconButton';
-import { TopBar } from '@/components/page/home/TopBar';
+import { HomeBackdrop } from '@/components/page/home/HomeBackdrop';
 import { TutorialImageOverlay } from '@/components/page/tutorial/TutorialImageOverlay';
 import { TutorialPopup } from '@/components/page/tutorial/TutorialPopup';
-import { ThemedView } from '@/components/ThemedView';
 import { QUERY_KEYS } from '@/hooks/queries/queryKeys';
 import { usePuppyInfoQuery } from '@/hooks/queries/usePuppyInfoQuery';
 import { onboardingAPI } from '@/services/onboarding';
@@ -15,11 +9,7 @@ import { hideSplash } from '@/utils/splash';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ImageBackground, StyleSheet, View } from 'react-native';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { BackHandler } from 'react-native';
 
 /**
  * 온보딩 직후 1회 노출되는 튜토리얼. 홈 화면 위에 딤을 깔고 팝업 4장을 넘겨 본다.
@@ -30,13 +20,9 @@ import {
  * 재노출 여부 판정은 app/index.tsx가 /auth/me의 tutorialShown으로 한다.
  */
 
-// Figma Overlay/Dim (#00000073)
-const DIM_COLOR = 'rgba(0, 0, 0, 0.45)';
-
 export default function TutorialScreen() {
   const { data: puppyInfo } = usePuppyInfoQuery();
   const queryClient = useQueryClient();
-  const insets = useSafeAreaInsets();
 
   // 진입 마킹을 한 번만 보내기 위한 가드. 실패하면 false로 되돌려 종료 시 재시도한다.
   const tutorialMarkedRef = useRef(false);
@@ -110,110 +96,26 @@ export default function TutorialScreen() {
   if (!puppyInfo) return null;
 
   const level = puppyInfo.puppyLevel ?? 0;
-  const percent = puppyInfo.puppyLevelPercent ?? 0;
   const breedName = puppyInfo.puppyLevelName ?? ''; // 강아지 종 ex)눈송이 비숑
   const puppyName = puppyInfo.currentPuppyName ?? ''; // 강아지 이름
 
   return (
-    <ImageBackground
-      source={require('../assets/images/home_background.png')}
-      style={styles.fill}
-      resizeMode='cover'
-    >
-      {/* ===== 배경: 홈 화면 =====
-          딤 아래에 깔리는 그림일 뿐이라 탭을 전부 막는다. */}
-      <SafeAreaView
-        pointerEvents='none'
-        style={styles.fill}
-        className='flex flex-col justify-between items-center'
-      >
-        {/* SafeAreaView가 items-center라 w-full이 없으면 TopBar가 찌그러진다. */}
-        <View className='w-full'>
-          <TopBar level={level} puppyName={puppyName} percent={percent} />
-        </View>
-
-        <ThemedView className='flex-1 w-full h-full px-4 bg-transparent'>
-          <ThemedView className='flex-1 w-full h-full flex-col justify-end bg-transparent'>
-            <ThemedView className='justify-end w-full h-40 bg-transparent pb-4'>
-              <ThemedView className='flex-col p-5 px-4 border border-gray-200 rounded-2xl bg-cream-200'>
-                <ThemedView
-                  className='flex-row justify-between bg-transparent'
-                  style={{ columnGap: 8 }}
-                >
-                  <IconButton
-                    icon={<MessageIcon width={24} height={24} />}
-                    text='나한테 한마디만 해줘'
-                  />
-                  <IconButton
-                    icon={<CalendarVIcon width={24} height={24} />}
-                    text='음주 기록 할래!'
-                  />
-                </ThemedView>
-              </ThemedView>
-            </ThemedView>
-          </ThemedView>
-        </ThemedView>
-
-        <View style={styles.gifLayer}>
-          <EvolvingPuppy
+    <HomeBackdrop puppyInfo={puppyInfo}>
+      <TutorialPopup
+        page={page}
+        onPageChange={handlePageChange}
+        onFinish={handleFinish}
+        renderImageOverlay={(overlayPage, isActive, scale) => (
+          <TutorialImageOverlay
+            page={overlayPage}
+            isActive={isActive}
+            scale={scale}
             breedName={breedName}
             level={level}
-            reaction='normal'
-            evolveEvent={null}
-            size={288}
+            puppyName={puppyName}
           />
-        </View>
-      </SafeAreaView>
-
-      {/* ===== 딤 + 팝업 =====
-          딤은 화면 전체에 깔고, 팝업은 상태바·하단 내비게이션 바를 뺀 영역의 가운데에 둔다. */}
-      <View
-        style={[
-          styles.dim,
-          { paddingTop: insets.top, paddingBottom: insets.bottom },
-        ]}
-      >
-        <TutorialPopup
-          page={page}
-          onPageChange={handlePageChange}
-          onFinish={handleFinish}
-          renderImageOverlay={(overlayPage, isActive, scale) => (
-            <TutorialImageOverlay
-              page={overlayPage}
-              isActive={isActive}
-              scale={scale}
-              breedName={breedName}
-              level={level}
-              puppyName={puppyName}
-            />
-          )}
-        />
-      </View>
-    </ImageBackground>
+        )}
+      />
+    </HomeBackdrop>
   );
 }
-
-const styles = StyleSheet.create({
-  fill: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-  gifLayer: {
-    position: 'absolute',
-    top: '12%',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'transparent',
-  },
-  dim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: DIM_COLOR,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});
