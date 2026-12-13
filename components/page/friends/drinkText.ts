@@ -16,11 +16,16 @@ export const getDrinkText = (status: DrinkStatus, username?: string) => {
       return `${subject}어제 한 잔 했어요`;
     case 'NOT_DRANK':
       return `${subject}오늘은 술을 안 마셨어요`;
+    case 'NOT_DRANK_YESTERDAY':
+      return `${subject}어제는 술을 안 마셨어요`;
     default:
+      // NONE, 그리고 앱이 모르는 새 값은 문구를 표시하지 않는다.
       return null;
   }
 };
 
 /** 마셨으면 초록, 안 마셨으면 회색 */
 export const getDrinkTextColor = (status: DrinkStatus) =>
-  status === 'NOT_DRANK' ? '#868686' : '#0FD380';
+  status === 'DRANK_TODAY' || status === 'DRANK_YESTERDAY'
+    ? '#0FD380'
+    : '#868686';

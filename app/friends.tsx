@@ -12,16 +12,51 @@ import {
   FriendsTabs,
   type FriendsTabKey,
 } from '@/components/page/friends/FriendsTabs';
+import { QUERY_KEYS } from '@/hooks/queries/queryKeys';
 import { useSocialSummaryQuery } from '@/hooks/queries/useSocialQuery';
 import type { Friend } from '@/types/models/social';
-import { useCallback, useState } from 'react';
+import { isFriendsTabKey, subscribeFriendsTab } from '@/utils/pushLanding';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // 친구 화면: 친구 목록 / 받은 응원 탭
 export default function FriendsScreen() {
-  const [tab, setTab] = useState<FriendsTabKey>('friends');
+  // 푸시 알림으로 들어오면 tab 파라미터로 열 탭이 정해진다. (utils/pushLanding.ts)
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<FriendsTabKey>(
+    isFriendsTabKey(params.tab) ? params.tab : 'friends',
+  );
   const { data: summary } = useSocialSummaryQuery();
+
+  // 알림으로 들어왔으면 캐시가 남아 있어도 새 요청·응원이 보이도록 다시 불러온다.
+  const queryClient = useQueryClient();
+  const refreshSocial = useCallback(() => {
+    [
+      QUERY_KEYS.socialSummary,
+      QUERY_KEYS.friends,
+      QUERY_KEYS.receivedFriendRequests,
+      QUERY_KEYS.receivedCheers,
+    ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+  }, [queryClient]);
+
+  const openedFromPush = isFriendsTabKey(params.tab);
+  useEffect(() => {
+    if (openedFromPush) refreshSocial();
+    // 화면에 처음 들어올 때만 본다.
+  }, []);
+
+  // 친구 화면을 보고 있는 중에 알림을 누르면 화면을 새로 쌓지 않고 탭만 바꾼다.
+  useEffect(
+    () =>
+      subscribeFriendsTab((nextTab) => {
+        setTab(nextTab);
+        refreshSocial();
+      }),
+    [refreshSocial],
+  );
 
   // + 버튼·친구 초대하기 → 친구 추가 팝업
   const [isAddFriendOpen, setAddFriendOpen] = useState(false);

@@ -26,13 +26,14 @@ import { delay, http, HttpResponse } from 'msw';
  *
  * - social: 모든 경우가 들어 있는 기본 데이터
  *   · 받은 요청 2건 (정우주, 이한솔)
- *   · 내 친구 6명 — 음주 문구 4종 × 응원 버튼 3종
+ *   · 내 친구 7명 — 음주 문구 5종 × 응원 버튼 3종
  *       김인간      기록 없음                    → 문구 없음 · 버튼 없음
  *       나는나는김뭉뭉입니다  오늘 마심 (긴 이름)  → 오늘 한 잔 · 응원하기
  *       박쫑쫑      어제 마심, 이미 응원함        → 어제 한 잔 · 응원 보냄
  *       송이틀      어제·오늘 연속 마심           → 오늘 한 잔 · 응원하기 (보내면 한 번 더 응원하기)
  *       최짱짱      오늘 안 마심                  → 오늘은 안 마심 · 버튼 없음
  *       하어제      어제 마심, 오늘 안 마심        → 어제 한 잔 · 응원하기
+ *       윤어제      어제 안 마심, 오늘 기록 없음   → 어제는 안 마심 · 버튼 없음
  *   · 받은 응원 4건 (오늘 사라짐 / 내일 사라짐, 안 읽음 2 · 읽음 2, 최짱짱에게 2건)
  *   · 차단 3명 (이차단, 김차단(이름 한 글자), 박차단(긴 이름))
  *   · 친구 코드 입력 (내 코드 4829)
@@ -113,6 +114,7 @@ const toDrinkStatus = (f: MockFriend): DrinkStatus => {
   if (f.today === 'drank') return 'DRANK_TODAY';
   if (f.yesterday === 'drank') return 'DRANK_YESTERDAY';
   if (f.today === 'sober') return 'NOT_DRANK';
+  if (f.yesterday === 'sober') return 'NOT_DRANK_YESTERDAY';
   return 'NONE';
 };
 
@@ -192,6 +194,14 @@ const USERS = {
     puppyType: 'SHIBA',
     level: 5,
     code: '40040',
+  },
+  윤어제: {
+    userId: 64,
+    username: '윤어제',
+    puppyName: '찹쌀이',
+    puppyType: 'BICHON',
+    level: 9,
+    code: '64064',
   },
   하어제: {
     userId: 63,
@@ -286,6 +296,7 @@ const DEFAULT_FRIENDS = () => [
   friend(USERS.송이틀, 'drank', 'drank'),
   friend(USERS.최짱짱, null, 'sober'),
   friend(USERS.하어제, 'drank', 'sober'),
+  friend(USERS.윤어제, 'sober', null),
 ];
 
 const DEFAULT_REQUESTS = () => [
