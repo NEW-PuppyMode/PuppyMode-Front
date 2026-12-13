@@ -29,6 +29,8 @@ import Animated, {
 
 /**
  * 튜토리얼 팝업 (Figma: 튜토리얼 팝업 1/4 ~ 4/4).
+ * 기존 회원 업데이트 소식(Figma: 업데이트 소식 1/3 ~ 3/3)도 pages·chipLabel·imageHeight만
+ * 바꿔서 같이 쓴다. (components/page/terms/updateNewsPages.ts)
  *
  * 제목·이미지·설명만 좌우로 넘어가고, 칩·인디케이터·버튼은 카드에 고정한다.
  * 이미지는 디자이너가 뽑은 배경 PNG(888x780, 3x)이고, 그 위의 움직이는 요소
@@ -39,6 +41,7 @@ import Animated, {
 const SCREEN_MARGIN_X = 20;
 const CARD_PADDING_X = 20;
 // 이미지 원본 비율 (Figma 296 x 260). 폭이 바뀌어도 비율을 지킨다.
+// 업데이트 소식처럼 높이가 다른 이미지는 imageHeight로 바꾼다.
 const DESIGN_IMAGE_WIDTH = 296;
 const DESIGN_IMAGE_HEIGHT = 260;
 const IMAGE_RADIUS = 14;
@@ -49,14 +52,14 @@ const DOT_ACTIVE_WIDTH = 20;
 const DOT_COLOR = '#CBF1D3'; // green-200
 const DOT_ACTIVE_COLOR = '#0FD380'; // green-500
 
-type TutorialPage = {
+export type TutorialPage = {
   // 두 줄 제목. 강조(초록) 구간만 따로 둔다.
   title: { text: string; accent?: boolean }[][];
   description: string;
   image: ImageSourcePropType;
 };
 
-const PAGES: TutorialPage[] = [
+const TUTORIAL_PAGES: TutorialPage[] = [
   {
     title: [
       [{ text: '매일 술 마셨는지' }],
@@ -92,6 +95,12 @@ const PAGES: TutorialPage[] = [
 ];
 
 interface Props {
+  /** 넘겨 볼 페이지들. 기본은 튜토리얼 4장. (업데이트 소식은 updateNewsPages) */
+  pages?: TutorialPage[];
+  /** 상단 칩 문구. 기본 '이렇게 써요' */
+  chipLabel?: string;
+  /** Figma 이미지 높이 (폭 296 기준). 기본 260 */
+  imageHeight?: number;
   page: number;
   onPageChange: (page: number) => void;
   onFinish: () => void;
@@ -107,6 +116,9 @@ interface Props {
 }
 
 export function TutorialPopup({
+  pages = TUTORIAL_PAGES,
+  chipLabel = '이렇게 써요',
+  imageHeight = DESIGN_IMAGE_HEIGHT,
   page,
   onPageChange,
   onFinish,
@@ -118,7 +130,7 @@ export function TutorialPopup({
   const imageScale = pageWidth / DESIGN_IMAGE_WIDTH;
   const imageSize = {
     width: pageWidth,
-    height: Math.round(DESIGN_IMAGE_HEIGHT * imageScale),
+    height: Math.round(imageHeight * imageScale),
   };
 
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -128,15 +140,15 @@ export function TutorialPopup({
   const finishingRef = useRef(false);
   const [finishing, setFinishing] = useState(false);
 
-  const isLast = page === PAGES.length - 1;
+  const isLast = page === pages.length - 1;
 
   const handleSettled = useCallback(
     (offsetX: number) => {
       const next = Math.round(offsetX / pageWidth);
-      const clamped = Math.max(0, Math.min(PAGES.length - 1, next));
+      const clamped = Math.max(0, Math.min(pages.length - 1, next));
       if (clamped !== page) onPageChange(clamped);
     },
-    [page, pageWidth, onPageChange],
+    [page, pageWidth, pages.length, onPageChange],
   );
 
   // 페이지가 밖에서 바뀌면(다음 버튼, 뒤로가기) 스크롤을 맞춘다.
@@ -171,7 +183,7 @@ export function TutorialPopup({
   return (
     <View style={[styles.card, { width: cardWidth }]}>
       <View style={styles.chip}>
-        <Text style={styles.chipText}>이렇게 써요</Text>
+        <Text style={styles.chipText}>{chipLabel}</Text>
       </View>
 
       <Animated.ScrollView
@@ -185,7 +197,7 @@ export function TutorialPopup({
         scrollEventThrottle={16}
         style={[styles.pager, { width: pageWidth }]}
       >
-        {PAGES.map((item, index) => (
+        {pages.map((item, index) => (
           <View key={index} style={[styles.page, { width: pageWidth }]}>
             <Text style={styles.title}>
               {item.title.map((line, lineIndex) => (
@@ -214,7 +226,7 @@ export function TutorialPopup({
       </Animated.ScrollView>
 
       <View style={styles.indicator}>
-        {PAGES.map((_, index) => (
+        {pages.map((_, index) => (
           <IndicatorDot
             key={index}
             index={index}

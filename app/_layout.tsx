@@ -197,6 +197,10 @@ export default function RootLayout() {
                 <Stack.Screen name='signin' options={{ headerShown: false }} />
                 <Stack.Screen name='terms' options={{ headerShown: false }} />
                 <Stack.Screen
+                  name='terms_update'
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
                   name='home'
                   options={{ title: '홈', headerShown: false }}
                 />
