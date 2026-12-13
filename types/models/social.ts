@@ -13,11 +13,15 @@ export interface SocialSummary {
   unreadCheerCount: number;
 }
 
-/** 친구 옆에 표시하는 음주 문구 상태 */
+/**
+ * 친구 옆에 표시하는 음주 문구 상태. 어제·오늘 중 어느 쪽을 보여줄지는 서버가 정한다.
+ * NONE은 어제·오늘 모두 기록이 없을 때만 온다.
+ */
 export type DrinkStatus =
   | 'DRANK_TODAY'
   | 'DRANK_YESTERDAY'
   | 'NOT_DRANK'
+  | 'NOT_DRANK_YESTERDAY'
   | 'NONE';
 
 /** 응원하기 버튼 상태 */
