@@ -4,13 +4,14 @@ import { delay, http, HttpResponse } from 'msw';
 
 /**
  * 최초 온보딩 시나리오: 강아지 유형 검사만 마치고 이름·목표를 아직 정하지 않은 사용자.
- * 강아지 이름 → 내 이름 → 목표 설정을 모두 거친 뒤 홈으로 간다.
+ * 강아지 이름 → 내 이름 → 목표 설정 → 튜토리얼 → 홈 순서로 간다.
  *
  * 켜는 법: .env에 EXPO_PUBLIC_MOCK_SCENARIO=onboarding (mocks/handlers.ts 참고)
  *
  * 이름·목표 저장은 진짜 서버로 보내지 않고 여기서 상태만 바꾼다. 실제 계정의 이름과
  * 목표는 바뀌지 않는다. JS를 다시 불러오면(Metro에서 r) 처음 상태로 돌아간다.
- * 튜토리얼은 본 것으로 두어 온보딩을 마치면 바로 홈으로 간다. (hooks/onboarding/useCompleteOnboarding.ts)
+ * 튜토리얼은 아직 안 본 것으로 두어 온보딩을 마치면 튜토리얼로 간다. (hooks/onboarding/useCompleteOnboarding.ts)
+ * 튜토리얼 진입 마킹도 여기서 받아, 실제 계정의 튜토리얼 상태가 바뀌지 않게 한다.
  */
 
 let puppyName: string | null = null;
@@ -21,7 +22,7 @@ export const onboardingHandlers = [
   // 앱 진입: 검사는 마쳤고 온보딩은 안 함 → utils/authRoute.ts가 /onboarding으로 보낸다.
   http.get('*/auth/me', () => {
     const result: MeResult = {
-      tutorialShown: true,
+      tutorialShown: false,
       onboardingCompleted: false,
       isPuppyTestCompleted: true,
       isOnboarded: true,
@@ -103,6 +104,17 @@ export const onboardingHandlers = [
       code: 'GOAL200',
       message: 'success',
       result: { goal: body.goal },
+    });
+  }),
+
+  // 온보딩을 마치고 들어온 튜토리얼의 진입 마킹. 진짜 서버로 보내지 않는다.
+  http.post('*/onboarding/tutorial/start', async () => {
+    await delay(300);
+    console.log('[MSW] POST /onboarding/tutorial/start');
+    return HttpResponse.json({
+      isSuccess: true,
+      code: 'ONBOARDING200',
+      message: 'success',
     });
   }),
 ];

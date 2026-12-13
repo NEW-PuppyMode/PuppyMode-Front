@@ -45,7 +45,7 @@ import { tutorialHandlers } from './api/tutorial';
  * - homeError: 홈 데이터 조회 실패 → 에러 화면 → 다시 시도로 복구 (mocks/api/homeError.ts)
  * - homeRecord: 홈에서 음주 기록할 때마다 레벨 +1 → 기록 리액션·레벨업·외형 변화 연출 반복 확인
  *   (mocks/api/homeRecord.ts, 시작 레벨·견종은 파일 상단 상수)
- * - onboarding: 검사만 마친 사용자의 최초 온보딩 (강아지 이름 → 내 이름 → 목표 → 홈)
+ * - onboarding: 검사만 마친 사용자의 최초 온보딩 (강아지 이름 → 내 이름 → 목표 → 튜토리얼 → 홈)
  *   (mocks/api/onboarding.ts)
  * - levelUp: 레벨 9, 50%에서 음주 기록 1번마다 경험치 40% → 경험치 바 애니메이션,
  *   레벨업·진화 연출 (mocks/api/levelUp.ts)
