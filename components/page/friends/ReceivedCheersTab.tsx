@@ -11,13 +11,33 @@ import {
   useFriendsQuery,
   useReceivedCheersQuery,
 } from '@/hooks/queries/useSocialQuery';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import type { ReceivedCheer } from '@/types/models/social';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   /** 친구 초대하기 버튼 (친구가 한 명도 없을 때) */
   onPressInvite?: () => void;
 }
+
+/**
+ * 서버는 오늘 도착 → 어제 도착 순으로 한 목록에 내려주고, 묶음은 화면에서 나눈다.
+ * 오늘 도착한 응원은 내일 밤, 어제 도착한 응원은 오늘 밤 12시에 사라진다.
+ */
+const SECTIONS = [
+  {
+    expiresIn: 'TOMORROW',
+    title: '오늘 도착한 응원',
+    expiryText: '내일 밤 12시에 사라져요',
+    expiryColor: '#C1C1C1',
+  },
+  {
+    expiresIn: 'TODAY',
+    title: '어제 도착한 응원',
+    expiryText: '오늘 밤 12시에 사라져요',
+    expiryColor: '#FE877C',
+  },
+] as const;
 
 export function ReceivedCheersTab({ onPressInvite }: Props) {
   const cheersQuery = useReceivedCheersQuery();
@@ -25,13 +45,23 @@ export function ReceivedCheersTab({ onPressInvite }: Props) {
   const friendsQuery = useFriendsQuery();
   const { mutate: readCheers } = useReadReceivedCheersMutation();
 
-  // 탭에 들어올 때마다 안 읽은 응원을 모두 읽음 처리한다. (탭 배지·홈 빨간 점이 사라짐)
-  // 탭을 바꾸면 이 컴포넌트가 새로 그려지므로 마운트 시점 = 탭 진입 시점이다.
-  useEffect(() => {
-    readCheers();
-  }, [readCheers]);
+  // 탭에 들어왔을 때 안 읽은 응원 id. 읽음 처리하면 목록의 isRead가 바로 true로 바뀌므로,
+  // 처리하기 전에 기억해 두고 이번 방문 동안은 이것으로 강조한다.
+  const [newCheerIds, setNewCheerIds] = useState<Set<number> | null>(null);
+  const loadedCheers = cheersQuery.data?.cheers;
 
-  const cheers = cheersQuery.data?.cheers ?? [];
+  // 목록을 받은 뒤에 한 번만 읽음 처리한다. (탭 배지·홈 빨간 점이 사라짐)
+  // 받기 전에 처리하면 읽음 처리가 첫 조회를 취소해 안 읽은 응원을 볼 수 없다.
+  // 탭을 바꾸면 이 컴포넌트가 새로 그려지므로 탭에 들어올 때마다 다시 기억한다.
+  useEffect(() => {
+    if (newCheerIds || !loadedCheers) return;
+    setNewCheerIds(
+      new Set(loadedCheers.filter((c) => !c.isRead).map((c) => c.cheerId)),
+    );
+    readCheers();
+  }, [loadedCheers, newCheerIds, readCheers]);
+
+  const cheers = loadedCheers ?? [];
   const hasFriends = (friendsQuery.data?.count ?? 0) > 0;
 
   const isLoading = cheersQuery.isLoading || friendsQuery.isLoading;
@@ -74,17 +104,85 @@ export function ReceivedCheersTab({ onPressInvite }: Props) {
 
   return (
     <RefreshableList refreshing={isRefreshing} onRefresh={refetchAll}>
-      <View style={styles.list}>
-        {cheers.map((cheer) => (
-          <CheerCard key={cheer.cheerId} cheer={cheer} />
-        ))}
+      <View style={styles.sections}>
+        {SECTIONS.map((section) => {
+          const items = cheers.filter((c) => c.expiresIn === section.expiresIn);
+          if (items.length === 0) return null;
+          return (
+            <CheerSection
+              key={section.expiresIn}
+              title={section.title}
+              expiryText={section.expiryText}
+              expiryColor={section.expiryColor}
+              cheers={items}
+              newCheerIds={newCheerIds}
+            />
+          );
+        })}
       </View>
     </RefreshableList>
   );
 }
 
+function CheerSection({
+  title,
+  expiryText,
+  expiryColor,
+  cheers,
+  newCheerIds,
+}: {
+  title: string;
+  expiryText: string;
+  expiryColor: string;
+  cheers: ReceivedCheer[];
+  newCheerIds: Set<number> | null;
+}) {
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        <Text style={[styles.sectionExpiry, { color: expiryColor }]}>
+          {expiryText}
+        </Text>
+      </View>
+      <View style={styles.list}>
+        {cheers.map((cheer) => (
+          <CheerCard
+            key={cheer.cheerId}
+            cheer={cheer}
+            isNew={newCheerIds?.has(cheer.cheerId) ?? false}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  sections: {
+    rowGap: 32,
+  },
+  section: {
+    rowGap: 8,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 4,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '700',
+    color: '#555555',
+  },
+  sectionExpiry: {
+    fontSize: 12,
+    lineHeight: 24,
+    fontWeight: '500',
+  },
   list: {
-    rowGap: 12,
+    rowGap: 10,
   },
 });
