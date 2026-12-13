@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-import CalendarVIcon from '@/assets/icons/home/ic_calendar_v.svg';
-import MessageIcon from '@/assets/icons/home/ic_message.svg';
 import { EvolvingPuppy } from '@/components/page/home/EvolvingPuppy';
-import { IconButton } from '@/components/page/home/IconButton';
+import { RecordBar } from '@/components/page/home/RecordBar';
 import { TopBar } from '@/components/page/home/TopBar';
 import { ThemedView } from '@/components/ThemedView';
 import type { IPuppyInfo } from '@/types/models/puppy';
@@ -56,23 +54,10 @@ export function HomeBackdrop({
 
         <ThemedView className='flex-1 w-full h-full px-4 bg-transparent'>
           <ThemedView className='flex-1 w-full h-full flex-col justify-end bg-transparent'>
-            <ThemedView className='justify-end w-full h-40 bg-transparent pb-4'>
-              <ThemedView className='flex-col p-5 px-4 border border-gray-200 rounded-2xl bg-cream-200'>
-                <ThemedView
-                  className='flex-row justify-between bg-transparent'
-                  style={{ columnGap: 8 }}
-                >
-                  <IconButton
-                    icon={<MessageIcon width={24} height={24} />}
-                    text='나한테 한마디만 해줘'
-                  />
-                  <IconButton
-                    icon={<CalendarVIcon width={24} height={24} />}
-                    text='음주 기록 할래!'
-                  />
-                </ThemedView>
-              </ThemedView>
-            </ThemedView>
+            {/* 홈 하단바(app/home.tsx)와 같은 모양·위치 */}
+            <View style={styles.bottomArea}>
+              <RecordBar />
+            </View>
           </ThemedView>
         </ThemedView>
 
@@ -105,6 +90,10 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
+  },
+  bottomArea: {
+    width: '100%',
+    paddingBottom: 24,
   },
   gifLayer: {
     position: 'absolute',
