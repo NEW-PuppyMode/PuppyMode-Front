@@ -17,6 +17,7 @@ import { usePuppyInfoQuery } from '@/hooks/queries/usePuppyInfoQuery';
 import { useSocialSummaryQuery } from '@/hooks/queries/useSocialQuery';
 import { useVersionCheckQuery } from '@/hooks/queries/useVersionCheckQuery';
 import { logEvent } from '@/utils/analytics';
+import { consumePendingLanding } from '@/utils/pushLanding';
 import { hideSplash } from '@/utils/splash';
 import { router, useFocusEffect } from 'expo-router';
 import { throttle } from 'lodash';
@@ -114,6 +115,12 @@ export default function HomeScreen() {
   // 목표 갱신 대상이면 갱신 화면이 대신 내린다.
   useEffect(() => {
     if (isError || puppyInfo?.isGoal) hideSplash();
+  }, [isError, puppyInfo?.isGoal]);
+
+  // 꺼져 있던 앱을 푸시 알림으로 열었으면 홈이 뜬 뒤 친구 화면으로 옮긴다. (utils/pushLanding.ts)
+  // 목표 갱신 대상이면 갱신을 마치고 홈에 돌아왔을 때 옮긴다.
+  useEffect(() => {
+    if (isError || puppyInfo?.isGoal) consumePendingLanding();
   }, [isError, puppyInfo?.isGoal]);
 
   // 강아지 터치: 한마디(조언)

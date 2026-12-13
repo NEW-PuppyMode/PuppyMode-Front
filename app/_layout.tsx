@@ -9,6 +9,7 @@ import { initAmplitude } from '@/utils/amplitude';
 import {
   createDefaultChannel,
   setupForegroundNotificationHandler,
+  setupNotificationPressHandler,
   setupTokenRefreshListener,
 } from '@/utils/fcm';
 import { holdSplash } from '@/utils/splash';
@@ -156,6 +157,11 @@ export default function RootLayout() {
 
   useEffect(() => {
     const unsubscribe = setupForegroundNotificationHandler();
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = setupNotificationPressHandler();
     return unsubscribe;
   }, []);
 
