@@ -7,7 +7,7 @@ type IconButtonProps = {
   iconColor?: string;
   text: string;
   onPress?: () => void;
-  variant?: 'primary' | 'lightgreen' | 'ghost';
+  variant?: 'primary' | 'ghost';
   disabled?: boolean;
   containerClassName?: string;
   style?: StyleProp<ViewStyle>;
@@ -30,9 +30,6 @@ export function IconButton({
     primary: disabled
       ? 'bg-green-050 border-green-300 opacity-50'
       : 'bg-green-050 border-green-500',
-    lightgreen: disabled
-      ? 'bg-green-000 border-green-warm-100 opacity-50'
-      : 'bg-green-000 border-green-warm-100',
     ghost: disabled
       ? 'bg-white border-grayscale-200 opacity-50'
       : 'bg-white border-grayscale-200',
@@ -43,7 +40,6 @@ export function IconButton({
 
   const textVariants = {
     primary: disabled ? 'text-green-300' : 'text-green-500',
-    lightgreen: disabled ? 'text-green-300' : 'text-green-950',
     ghost: disabled ? 'text-grayscale-300' : 'text-grayscale-950',
   };
 
