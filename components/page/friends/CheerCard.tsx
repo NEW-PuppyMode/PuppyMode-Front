@@ -1,119 +1,75 @@
-import ClockGrayIcon from '@/assets/icons/friends/ic_clock_gray.svg';
-import ClockGreenIcon from '@/assets/icons/friends/ic_clock_green.svg';
-import LetterIcon from '@/assets/icons/friends/ic_letter.svg';
+import StampReadImage from '@/assets/images/friends/stamp_read.png';
+import StampUnreadImage from '@/assets/images/friends/stamp_unread.png';
 import type { ReceivedCheer } from '@/types/models/social';
-import { getProfileDogImage } from '@/utils/dogMapper';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-/** 사라지는 시각 안내. 오늘 사라지는 응원은 초록으로 강조한다. */
-const EXPIRY = {
-  TODAY: { text: '오늘 밤 12시에 사라져요', color: '#0FD380', Icon: ClockGreenIcon },
-  TOMORROW: { text: '내일 밤 12시에 사라져요', color: '#C1C1C1', Icon: ClockGrayIcon },
-} as const;
+interface Props {
+  cheer: ReceivedCheer;
+  /** 이번에 탭에 들어올 때 안 읽은 응원이었는지. 초록 카드 + 빈 발바닥 우표로 보여준다. */
+  isNew: boolean;
+}
 
-export function CheerCard({ cheer }: { cheer: ReceivedCheer }) {
-  const expiry = EXPIRY[cheer.expiresIn] ?? EXPIRY.TOMORROW;
-
+export function CheerCard({ cheer, isNew }: Props) {
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <Image
-          source={getProfileDogImage(cheer.sender.puppyType)}
-          style={styles.avatar}
-        />
-        <Text style={styles.headerText} numberOfLines={2}>
-          <Text style={styles.senderName}>{cheer.sender.username} </Text>
-          님이 응원을 보냈어요!
+    <View style={[styles.card, isNew && styles.cardNew]}>
+      <View style={styles.texts}>
+        <Text style={styles.message}>{cheer.message}</Text>
+        <Text style={styles.sender} numberOfLines={1}>
+          {cheer.sender.username}
+          <Text style={styles.senderSuffix}> 님이 보낸 응원</Text>
         </Text>
       </View>
 
-      <View style={styles.messageBox}>
-        <View style={styles.letterIcon}>
-          <LetterIcon width={19.5} height={15} />
-        </View>
-        <Text style={styles.message}>“{cheer.message}”</Text>
-      </View>
-
-      <View style={styles.expiry}>
-        <View style={styles.clockIcon}>
-          <expiry.Icon width={13.67} height={13.67} />
-        </View>
-        <Text style={[styles.expiryText, { color: expiry.color }]}>
-          {expiry.text}
-        </Text>
-      </View>
+      {/* 우표 이미지는 테두리·소인 물결까지 한 장에 들어 있다. (3x 이미지) */}
+      <Image
+        source={isNew ? StampUnreadImage : StampReadImage}
+        style={styles.stamp}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    rowGap: 8,
-    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
     borderRadius: 15,
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+  },
+  cardNew: {
     borderWidth: 1,
     borderColor: '#CBF1D3',
     backgroundColor: '#F2FFF4',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: 12,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-  },
-  headerText: {
+  // 카드 높이는 우표(위아래 10)와 글자(위아래 16) 중 큰 쪽을 따른다.
+  // 평소엔 우표가 더 커서 우표 기준 10px, 글자가 길어지면 최소 16px 여백이 생긴다.
+  texts: {
     flex: 1,
-    fontSize: 13,
-    lineHeight: 24,
-    fontWeight: '500',
-    color: '#777777',
-  },
-  senderName: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: -0.54,
-    color: '#3C3C3C',
-  },
-  messageBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: 12,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-  },
-  letterIcon: {
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: 16,
   },
   message: {
-    flex: 1,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+    color: '#282828',
+  },
+  sender: {
     fontSize: 14,
     lineHeight: 22,
     fontWeight: '400',
-    color: '#282828',
+    color: '#868686',
   },
-  expiry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: 4,
+  senderSuffix: {
+    fontSize: 11,
   },
-  clockIcon: {
-    width: 16,
-    height: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  expiryText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '500',
+  // 디자인처럼 소인 물결이 글자 영역 끝을 살짝(11px) 덮게 해서 글자 폭을 244로 맞춘다.
+  stamp: {
+    width: 89,
+    height: 181 / 3,
+    marginLeft: -11,
+    marginVertical: 10,
+    opacity: 0.8,
   },
 });

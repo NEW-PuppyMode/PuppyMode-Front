@@ -293,27 +293,63 @@ const DEFAULT_REQUESTS = () => [
   { ...USERS.이한솔, requestId: 102, requestedAt: hoursAgo(5) },
 ];
 
+// 서버 순서대로 최신순(오늘 도착 → 어제 도착). 친구 한 명은 하루에 한 번만 보낼 수 있어서
+// 하루에 친구 수(6명)만큼만 넣었다. 읽음은 아래(오래된 것)부터 되므로 안 읽음은 맨 위에만 둔다.
 const DEFAULT_CHEERS = () => [
+  // 오늘 도착 (내일 밤 12시에 사라짐)
   cheer(
     201,
     USERS.박쫑쫑,
-    'COMFORT',
-    '마신 건 마신거고 다음이 중요해',
-    2,
+    'PRANK',
+    '이정도면 알콜 중독이야',
+    1,
     'TOMORROW',
     false,
   ),
   cheer(
     202,
     USERS.김뭉뭉,
-    'PRANK',
-    '이정도면 알콜 중독이야',
-    6,
-    'TODAY',
+    'CHEER',
+    '마신 건 마신거고 다음이 중요해',
+    2,
+    'TOMORROW',
     false,
   ),
-  cheer(203, USERS.최짱짱, 'CHEER', '오늘도 수고했어', 20, 'TOMORROW', true),
-  cheer(204, USERS.최짱짱, 'COMFORT', '그래 마실 수도 있지', 22, 'TODAY', true),
+  cheer(203, USERS.송이틀, 'COMFORT', '너무 자책하지마', 3, 'TOMORROW', false),
+  cheer(204, USERS.최짱짱, 'CHEER', '내일은 쉬어가자', 5, 'TOMORROW', true),
+  cheer(
+    205,
+    USERS.하어제,
+    'PRANK',
+    '간이 남아나겠냐 진짜',
+    7,
+    'TOMORROW',
+    true,
+  ),
+  cheer(206, USERS.김인간, 'COMFORT', '다 이유가 있겠지', 9, 'TOMORROW', true),
+  // 어제 도착 (오늘 밤 12시에 사라짐)
+  cheer(207, USERS.김뭉뭉, 'CHEER', '오늘도 수고했어', 18, 'TODAY', true),
+  cheer(208, USERS.박쫑쫑, 'COMFORT', '그래 마실 수도 있지', 20, 'TODAY', true),
+  cheer(209, USERS.송이틀, 'CHEER', '조금씩 줄여보자', 22, 'TODAY', true),
+  cheer(
+    210,
+    USERS.최짱짱,
+    'COMFORT',
+    '마시고 풀렸으면 됐어',
+    24,
+    'TODAY',
+    true,
+  ),
+  cheer(
+    211,
+    USERS.하어제,
+    'PRANK',
+    '너 이러다 진짜 큰일난다',
+    26,
+    'TODAY',
+    true,
+  ),
+  cheer(212, USERS.김인간, 'CHEER', '응원할게, 화이팅!', 28, 'TODAY', true),
 ];
 
 const blocked = (user: MockUser, blockedHoursAgo: number): BlockedUser => ({
