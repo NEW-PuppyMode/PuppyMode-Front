@@ -25,6 +25,7 @@ import {
   socialNoCheersHandlers,
   socialRequestsOnlyHandlers,
 } from './api/social';
+import { tutorialHandlers } from './api/tutorial';
 
 /**
  * 특정 상황을 재현하는 목 묶음. .env의 EXPO_PUBLIC_MOCK_SCENARIO로 고른다.
@@ -50,6 +51,7 @@ import {
  *   레벨업·진화 연출 (mocks/api/levelUp.ts)
  * - social: 친구·요청·받은 응원·차단·신고·친구 코드 입력의 모든 경우 (mocks/api/social.ts)
  * - socialEmpty / socialRequestsOnly / socialNoCheers: 소셜 빈 화면 확인용
+ * - tutorial: 앱을 켤 때마다 튜토리얼 팝업 4장 (mocks/api/tutorial.ts, 견종은 파일 상단 상수)
  */
 const scenarios = {
   goalRenewal: [...goalRenewalHandlers, goalRenewalReportHandler('NO_GOAL')],
@@ -85,6 +87,7 @@ const scenarios = {
   socialEmpty: socialEmptyHandlers,
   socialRequestsOnly: socialRequestsOnlyHandlers,
   socialNoCheers: socialNoCheersHandlers,
+  tutorial: tutorialHandlers,
 };
 
 const scenario = process.env.EXPO_PUBLIC_MOCK_SCENARIO as
