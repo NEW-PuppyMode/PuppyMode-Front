@@ -1,7 +1,7 @@
 import { ThemedText } from '@/components/ThemedText';
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 type SpeechBubbleProps = {
   children: React.ReactNode;
@@ -13,6 +13,10 @@ type SpeechBubbleProps = {
   tailScale?: number;
 };
 
+// user 말풍선(술 마셨어/안 마셨어): Figma 값. 바깥 여백은 두지 않고, 하단바와의
+// 간격은 부모(app/home.tsx)의 gap이 정한다.
+const USER_SHADOW = '0px 0px 5px 0px rgba(147, 108, 73, 0.2)';
+
 export function SpeechBubble({
   children,
   variant = 'puppy',
@@ -20,28 +24,38 @@ export function SpeechBubble({
   minHeight,
   tailScale = 1,
 }: SpeechBubbleProps) {
-  const bgColor =
-    variant === 'puppy'
-      ? 'w-full bg-cream-200 rounded-xl py-4'
-      : 'bg-green-50 rounded-2xl px-8 py-3 shadow-sm';
-  const tailColor = variant === 'puppy' ? '#FFFCF6' : '#F2FFF4';
-  const textStyle =
-    variant === 'puppy'
-      ? 'text-gray-950 text-[20px] leading-7 font-bold text-center'
-      : 'text-gray-950 text-sm leading-5 font-semibold text-center';
+  const isUser = variant === 'user';
+
+  const bgColor = isUser
+    ? 'bg-green-050 rounded-[15px] px-7 py-3'
+    : 'w-full bg-cream-200 rounded-xl py-4';
+  const tailColor = isUser ? '#F2FFF4' : '#FFFCF6';
+  const textStyle = isUser
+    ? 'text-gray-950 text-[13px] leading-5 font-semibold text-center'
+    : 'text-gray-950 text-[20px] leading-7 font-bold text-center';
+
+  // 꼬리: puppy 12x8, user 15x10 (Figma)
+  const tailHalfWidth = (isUser ? 7.5 : 6) * tailScale;
+  const tailHeight = (isUser ? 10 : 8) * tailScale;
 
   const Content = (
     <Animated.View
       className={`${bgColor}`}
-      style={minHeight ? { minHeight, justifyContent: 'center' } : undefined}
-      entering={ZoomIn.duration(300).springify()}
+      style={[
+        minHeight ? { minHeight, justifyContent: 'center' } : undefined,
+        isUser ? { boxShadow: USER_SHADOW } : undefined,
+      ]}
     >
       <ThemedText className={textStyle}>{children}</ThemedText>
     </Animated.View>
   );
 
+  // 사각 말풍선과 꼬리가 한 덩어리로 커지도록 애니메이션은 바깥에 한 번만 건다.
   return (
-    <View className='items-center mt-8 mb-4'>
+    <Animated.View
+      className={isUser ? 'items-center' : 'items-center mt-8 mb-4'}
+      entering={ZoomIn.duration(300).springify()}
+    >
       {onPress ? (
         <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
           {Content}
@@ -50,20 +64,19 @@ export function SpeechBubble({
         Content
       )}
 
-      <Animated.View
-        entering={FadeIn.duration(100).delay(100)}
+      <View
         style={{
           width: 0,
           height: 0,
-          borderLeftWidth: 6 * tailScale,
-          borderRightWidth: 6 * tailScale,
-          borderTopWidth: 8 * tailScale,
+          borderLeftWidth: tailHalfWidth,
+          borderRightWidth: tailHalfWidth,
+          borderTopWidth: tailHeight,
           borderLeftColor: 'transparent',
           borderRightColor: 'transparent',
           borderTopColor: tailColor,
           marginTop: -1,
         }}
       />
-    </View>
+    </Animated.View>
   );
 }
