@@ -17,8 +17,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 // 클릭 효과선 (피그마 Click1/Click2 프레임, 강아지 GIF와 같은 정사각형 기준으로 그려짐)
-const CLICK_EFFECT_PRESS = require('@/assets/images/home/click_effect_1.png');
-const CLICK_EFFECT_RELEASE = require('@/assets/images/home/click_effect_2.png');
+// 튜토리얼 팝업 2번의 탭 효과 반복도 같은 이미지를 쓴다.
+export const CLICK_EFFECT_PRESS = require('@/assets/images/home/click_effect_1.png');
+export const CLICK_EFFECT_RELEASE = require('@/assets/images/home/click_effect_2.png');
 
 // 누르는 동안 강아지가 살짝 작아졌다가, 떼면 튕기듯 원래 크기로 돌아온다.
 // 조언(onPress, 3초 throttle)과 별개로 터치할 때마다 즉시 반응해 "눌렸다"는 피드백을 준다.
@@ -58,6 +59,31 @@ const CLICK_EFFECT_LAYOUT: Record<BreedKey, Record<GrowthKey, EffectLayout>> = {
     growth3: { scale: 1.07, x: -13, y: -20 },
   },
 };
+
+// CLICK_EFFECT_LAYOUT의 x·y가 기준으로 삼은 강아지 크기. 다른 크기에서는 비율대로 옮긴다.
+const LAYOUT_BASE_SIZE = 288;
+
+/**
+ * 강아지(size 정사각형) 위에 효과선을 겹칠 위치·크기.
+ * 강아지보다 큰 효과선을 강아지 중심에 맞추기 위해 늘어난 만큼 위·왼쪽으로 당긴 뒤, 강아지별 x·y만큼 옮긴다.
+ */
+export function getClickEffectFrame(
+  breedName: string,
+  level: number,
+  size: number,
+) {
+  const layout =
+    CLICK_EFFECT_LAYOUT[getBreedKey(breedName)][getGrowthStage(level)];
+  const length = Math.round(size * layout.scale);
+  const offset = (size - length) / 2;
+  const ratio = size / LAYOUT_BASE_SIZE;
+  return {
+    width: length,
+    height: length,
+    top: offset + layout.y * ratio,
+    left: offset + layout.x * ratio,
+  };
+}
 
 interface Props {
   onPress: () => void;
@@ -110,16 +136,13 @@ export function PressablePuppy({
     opacity: releaseEffectOpacity.value,
   }));
 
-  // 강아지보다 큰 효과선을 강아지 중심에 맞추기 위해 늘어난 만큼 위·왼쪽으로 당긴 뒤, 강아지별 x·y만큼 옮긴다.
-  const layout =
-    CLICK_EFFECT_LAYOUT[getBreedKey(breedName)][getGrowthStage(level)];
-  const effectLength = Math.round(size * layout.scale);
-  const effectOffset = (size - effectLength) / 2;
-  const effectSize = { width: effectLength, height: effectLength };
-  const effectPosition = {
-    top: effectOffset + layout.y,
-    left: effectOffset + layout.x,
-  };
+  const { width, height, top, left } = getClickEffectFrame(
+    breedName,
+    level,
+    size,
+  );
+  const effectSize = { width, height };
+  const effectPosition = { top, left };
 
   // 터치 영역(Pressable)은 고정하고 안쪽 내용만 축소해, 누르는 중에 터치 영역이 줄어들지 않게 한다.
   // 효과선은 축소 바깥에 두어 강아지만 눌리는 느낌을 준다.

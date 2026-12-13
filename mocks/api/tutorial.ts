@@ -14,8 +14,8 @@ import { delay, http, HttpResponse } from 'msw';
  * 견종·레벨은 아래 상수로 바꾼다. (견종은 utils/dogMapper가 이름에 든 단어로 판별)
  */
 
-const PUPPY_LEVEL_NAME = '눈송이 비숑'; // 푸들 / 시바 / 코기로 바꿔서 확인
-const PUPPY_LEVEL = 1;
+const PUPPY_LEVEL_NAME = '시바'; // 푸들 / 시바 / 코기로 바꿔서 확인
+const PUPPY_LEVEL = 10;
 const PUPPY_NAME = '멍멍이';
 
 export const tutorialHandlers = [

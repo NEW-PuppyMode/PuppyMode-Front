@@ -4,6 +4,7 @@ import MessageIcon from '@/assets/icons/home/ic_message.svg';
 import { EvolvingPuppy } from '@/components/page/home/EvolvingPuppy';
 import { IconButton } from '@/components/page/home/IconButton';
 import { TopBar } from '@/components/page/home/TopBar';
+import { TutorialImageOverlay } from '@/components/page/tutorial/TutorialImageOverlay';
 import { TutorialPopup } from '@/components/page/tutorial/TutorialPopup';
 import { ThemedView } from '@/components/ThemedView';
 import { QUERY_KEYS } from '@/hooks/queries/queryKeys';
@@ -176,6 +177,15 @@ export default function TutorialScreen() {
           page={page}
           onPageChange={handlePageChange}
           onFinish={handleFinish}
+          renderImageOverlay={(overlayPage, isActive, scale) => (
+            <TutorialImageOverlay
+              page={overlayPage}
+              isActive={isActive}
+              scale={scale}
+              breedName={breedName}
+              level={level}
+            />
+          )}
         />
       </View>
     </ImageBackground>
