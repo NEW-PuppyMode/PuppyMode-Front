@@ -27,14 +27,14 @@ export function RecordBar({
     <View style={styles.bar}>
       <IconButton
         icon={<CalendarYesterdayIcon width={20} height={20} />}
-        text='어제 거 기록할래!'
+        text={yesterdayDisabled ? '어제 거 기록 완료!' : '어제 거 기록할래!'}
         variant={selected === 'yesterday' ? 'primary' : 'ghost'}
         onPress={onPress ? () => onPress('yesterday') : undefined}
         disabled={yesterdayDisabled}
       />
       <IconButton
         icon={<CalendarTodayIcon width={20} height={20} />}
-        text='오늘 거 기록할래!'
+        text={todayDisabled ? '오늘 거 기록 완료!' : '오늘 거 기록할래!'}
         variant={selected === 'today' ? 'primary' : 'ghost'}
         onPress={onPress ? () => onPress('today') : undefined}
         disabled={todayDisabled}
