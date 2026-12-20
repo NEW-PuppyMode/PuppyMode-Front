@@ -19,6 +19,11 @@ import { StyleSheet, Text, View } from 'react-native';
 interface Props {
   /** 친구 초대하기 버튼 (친구가 한 명도 없을 때) */
   onPressInvite?: () => void;
+  /**
+   * 푸시 알림을 눌러 들어온 시각. 이 시각 이후에 받은 목록으로 새 응원을 정하고 읽음 처리한다.
+   * (캐시에 남은 예전 목록에는 방금 온 응원이 없다)
+   */
+  pushedAt?: number | null;
 }
 
 /**
@@ -40,7 +45,7 @@ const SECTIONS = [
   },
 ] as const;
 
-export function ReceivedCheersTab({ onPressInvite }: Props) {
+export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
   const cheersQuery = useReceivedCheersQuery();
   // 빈 화면 문구가 친구 유무에 따라 달라서 친구 목록도 본다. (친구 목록 탭과 캐시 공유)
   const friendsQuery = useFriendsQuery();
@@ -54,13 +59,18 @@ export function ReceivedCheersTab({ onPressInvite }: Props) {
   // 목록을 받은 뒤에 한 번만 읽음 처리한다. (탭 배지·홈 빨간 점이 사라짐)
   // 받기 전에 처리하면 읽음 처리가 첫 조회를 취소해 안 읽은 응원을 볼 수 없다.
   // 탭을 바꾸면 이 컴포넌트가 새로 그려지므로 탭에 들어올 때마다 다시 기억한다.
+  // 푸시로 들어왔으면 친구 화면이 다시 요청한 목록(또는 그 실패)이 올 때까지 기다린다.
+  const isWaitingPushRefresh =
+    pushedAt != null &&
+    cheersQuery.dataUpdatedAt < pushedAt &&
+    cheersQuery.errorUpdatedAt < pushedAt;
   useEffect(() => {
-    if (newCheerIds || !loadedCheers) return;
+    if (newCheerIds || !loadedCheers || isWaitingPushRefresh) return;
     setNewCheerIds(
       new Set(loadedCheers.filter((c) => !c.isRead).map((c) => c.cheerId)),
     );
     readCheers();
-  }, [loadedCheers, newCheerIds, readCheers]);
+  }, [loadedCheers, newCheerIds, isWaitingPushRefresh, readCheers]);
 
   const cheers = loadedCheers ?? [];
   const hasFriends = (friendsQuery.data?.count ?? 0) > 0;
@@ -148,7 +158,10 @@ function CheerSection({
           <CheerCard
             key={cheer.cheerId}
             cheer={cheer}
-            isNew={newCheerIds?.has(cheer.cheerId) ?? false}
+            // 새 응원을 정하기 전(푸시 새로고침 대기 중)에는 목록의 isRead를 그대로 보여준다.
+            isNew={
+              newCheerIds ? newCheerIds.has(cheer.cheerId) : !cheer.isRead
+            }
           />
         ))}
       </View>

@@ -43,6 +43,12 @@ export default function FriendsScreen() {
   }, [queryClient]);
 
   const openedFromPush = isFriendsTabKey(params.tab);
+  // 마지막으로 푸시 알림을 눌러 들어온 시각. 받은 응원 탭은 이 시각 이후에 받은 목록으로
+  // 새 응원을 정하고 읽음 처리한다. 값이 바뀌면 탭을 새로 그려 이번 방문을 처음부터 다시 센다.
+  // (이미 받은 응원 탭을 보고 있었으면 읽음 처리를 다시 하지 않아 방금 온 응원이 안 읽음으로 남았다)
+  const [pushedAt, setPushedAt] = useState<number | null>(() =>
+    openedFromPush ? Date.now() : null,
+  );
   useEffect(() => {
     if (openedFromPush) refreshSocial();
     // 화면에 처음 들어올 때만 본다.
@@ -53,6 +59,7 @@ export default function FriendsScreen() {
     () =>
       subscribeFriendsTab((nextTab) => {
         setTab(nextTab);
+        setPushedAt(Date.now());
         refreshSocial();
       }),
     [refreshSocial],
@@ -92,7 +99,11 @@ export default function FriendsScreen() {
             }
           />
         ) : (
-          <ReceivedCheersTab onPressInvite={openAddFriend} />
+          <ReceivedCheersTab
+            key={pushedAt ?? 'default'}
+            onPressInvite={openAddFriend}
+            pushedAt={pushedAt}
+          />
         )}
       </View>
 
