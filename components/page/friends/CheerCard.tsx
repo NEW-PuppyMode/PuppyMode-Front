@@ -13,7 +13,7 @@ export function CheerCard({ cheer, isNew }: Props) {
   return (
     <View style={[styles.card, isNew && styles.cardNew]}>
       <View style={styles.texts}>
-        <Text style={styles.message}>{cheer.message}</Text>
+        <Text style={styles.message}>“{cheer.message}”</Text>
         <Text style={styles.sender} numberOfLines={1}>
           {cheer.sender.username}
           <Text style={styles.senderSuffix}> 님이 보낸 응원</Text>
