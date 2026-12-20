@@ -1,6 +1,10 @@
 import EmptyCheersImage from '@/assets/images/friends/empty_cheers.png';
 import { CheerCard } from '@/components/page/friends/CheerCard';
 import {
+  HighlightFlash,
+  useScrollIntoView,
+} from '@/components/page/friends/HighlightFlash';
+import {
   EmptyState,
   ErrorView,
   LoadingView,
@@ -13,6 +17,7 @@ import {
   useReceivedCheersQuery,
 } from '@/hooks/queries/useSocialQuery';
 import type { ReceivedCheer } from '@/types/models/social';
+import type { PushHighlight } from '@/utils/pushLanding';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -24,7 +29,20 @@ interface Props {
    * (캐시에 남은 예전 목록에는 방금 온 응원이 없다)
    */
   pushedAt?: number | null;
+  /** 푸시로 들어왔을 때 강조할 항목. 이 탭은 kind가 cheer일 때만 쓴다. */
+  highlight?: PushHighlight | null;
+  /** 강조할 항목을 찾았거나(또는 목록에 없어서) 강조를 마쳤을 때 */
+  onHighlightStart?: () => void;
 }
+
+/** 강조할 응원: 그 사람이 보낸 응원 중 가장 최근 것 (푸시는 마지막 응원에 대해 온다) */
+const findLatestCheerFrom = (cheers: ReceivedCheer[], userId: number) =>
+  cheers
+    .filter((c) => c.sender.userId === userId)
+    .reduce<ReceivedCheer | undefined>(
+      (latest, c) => (!latest || c.receivedAt > latest.receivedAt ? c : latest),
+      undefined,
+    );
 
 /**
  * 서버는 오늘 도착 → 어제 도착 순으로 한 목록에 내려주고, 묶음은 화면에서 나눈다.
@@ -45,7 +63,12 @@ const SECTIONS = [
   },
 ] as const;
 
-export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
+export function ReceivedCheersTab({
+  onPressInvite,
+  pushedAt,
+  highlight,
+  onHighlightStart,
+}: Props) {
   const cheersQuery = useReceivedCheersQuery();
   // 빈 화면 문구가 친구 유무에 따라 달라서 친구 목록도 본다. (친구 목록 탭과 캐시 공유)
   const friendsQuery = useFriendsQuery();
@@ -82,6 +105,21 @@ export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
       return next;
     });
   }, []);
+
+  // 푸시로 들어왔으면 새 목록을 받은 뒤 그 사람의 응원을 찾아 잠깐 강조한다.
+  // 목록에 없으면(삭제·차단 등) 화면만 옮기고 강조는 하지 않는다.
+  const { scrollControl, scrollIntoView } = useScrollIntoView();
+  const [flash, setFlash] = useState<{ cheerId: number; token: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (highlight?.kind !== 'cheer' || !loadedCheers || isWaitingPushRefresh)
+      return;
+    const target = findLatestCheerFrom(loadedCheers, highlight.userId);
+    if (target)
+      setFlash({ cheerId: target.cheerId, token: pushedAt ?? Date.now() });
+    onHighlightStart?.();
+  }, [highlight, loadedCheers, isWaitingPushRefresh, pushedAt, onHighlightStart]);
 
   const cheers = loadedCheers ?? [];
   const hasFriends = (friendsQuery.data?.count ?? 0) > 0;
@@ -130,7 +168,11 @@ export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
   }
 
   return (
-    <RefreshableList refreshing={isRefreshing} onRefresh={onRefresh}>
+    <RefreshableList
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
+      scrollControl={scrollControl}
+    >
       <View style={styles.sections}>
         {SECTIONS.map((section) => {
           const items = cheers.filter((c) => c.expiresIn === section.expiresIn);
@@ -144,6 +186,8 @@ export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
               cheers={items}
               newCheerIds={newCheerIds}
               onPressCheer={markCheerSeen}
+              flash={flash}
+              onFlashStart={scrollIntoView}
             />
           );
         })}
@@ -159,6 +203,8 @@ function CheerSection({
   cheers,
   newCheerIds,
   onPressCheer,
+  flash,
+  onFlashStart,
 }: {
   title: string;
   expiryText: string;
@@ -166,6 +212,8 @@ function CheerSection({
   cheers: ReceivedCheer[];
   newCheerIds: Set<number> | null;
   onPressCheer: (cheerId: number) => void;
+  flash: { cheerId: number; token: number } | null;
+  onFlashStart: (view: View, done: (scrolled: boolean) => void) => void;
 }) {
   return (
     <View style={styles.section}>
@@ -177,15 +225,20 @@ function CheerSection({
       </View>
       <View style={styles.list}>
         {cheers.map((cheer) => (
-          <CheerCard
+          <HighlightFlash
             key={cheer.cheerId}
-            cheer={cheer}
-            // 새 응원을 정하기 전(푸시 새로고침 대기 중)에는 목록의 isRead를 그대로 보여준다.
-            isNew={
-              newCheerIds ? newCheerIds.has(cheer.cheerId) : !cheer.isRead
-            }
-            onPress={() => onPressCheer(cheer.cheerId)}
-          />
+            flashToken={flash?.cheerId === cheer.cheerId ? flash.token : null}
+            onStart={onFlashStart}
+          >
+            <CheerCard
+              cheer={cheer}
+              // 새 응원을 정하기 전(푸시 새로고침 대기 중)에는 목록의 isRead를 그대로 보여준다.
+              isNew={
+                newCheerIds ? newCheerIds.has(cheer.cheerId) : !cheer.isRead
+              }
+              onPress={() => onPressCheer(cheer.cheerId)}
+            />
+          </HighlightFlash>
         ))}
       </View>
     </View>
