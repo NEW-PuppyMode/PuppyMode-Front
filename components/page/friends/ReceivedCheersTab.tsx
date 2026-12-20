@@ -13,7 +13,7 @@ import {
   useReceivedCheersQuery,
 } from '@/hooks/queries/useSocialQuery';
 import type { ReceivedCheer } from '@/types/models/social';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 interface Props {
@@ -72,14 +72,33 @@ export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
     readCheers();
   }, [loadedCheers, newCheerIds, isWaitingPushRefresh, readCheers]);
 
+  // 새 응원 카드를 누르면 그 카드만 읽은 카드로 바꾼다. 서버 읽음 처리는 탭에 들어올 때 이미 했다.
+  // 새 응원을 정하기 전(푸시 새로고침 대기 중)에는 null을 채우면 읽음 처리가 건너뛰어지므로 무시한다.
+  const markCheerSeen = useCallback((cheerId: number) => {
+    setNewCheerIds((prev) => {
+      if (!prev?.has(cheerId)) return prev;
+      const next = new Set(prev);
+      next.delete(cheerId);
+      return next;
+    });
+  }, []);
+
   const cheers = loadedCheers ?? [];
   const hasFriends = (friendsQuery.data?.count ?? 0) > 0;
 
   const isLoading = cheersQuery.isLoading || friendsQuery.isLoading;
   const refetchAll = () =>
     Promise.all([cheersQuery.refetch(), friendsQuery.refetch()]);
+  // 당겨서 새로고침하면 모든 카드를 읽은 카드로 보여준다.
+  // 그 사이 새로 온 응원은 서버에 아직 안 읽음이라, 화면에서만 읽음으로 바꾸면
+  // 다음에 들어올 때 다시 안 읽음으로 나오므로 읽음 처리도 다시 보낸다.
+  const refreshAndReadAll = async () => {
+    const [cheersResult] = await refetchAll();
+    setNewCheerIds(new Set());
+    if (cheersResult.data?.cheers.some((c) => !c.isRead)) readCheers();
+  };
   const { refreshing: isRefreshing, onRefresh } =
-    usePullToRefresh(refetchAll);
+    usePullToRefresh(refreshAndReadAll);
 
   if (isLoading) return <LoadingView />;
 
@@ -124,6 +143,7 @@ export function ReceivedCheersTab({ onPressInvite, pushedAt }: Props) {
               expiryColor={section.expiryColor}
               cheers={items}
               newCheerIds={newCheerIds}
+              onPressCheer={markCheerSeen}
             />
           );
         })}
@@ -138,12 +158,14 @@ function CheerSection({
   expiryColor,
   cheers,
   newCheerIds,
+  onPressCheer,
 }: {
   title: string;
   expiryText: string;
   expiryColor: string;
   cheers: ReceivedCheer[];
   newCheerIds: Set<number> | null;
+  onPressCheer: (cheerId: number) => void;
 }) {
   return (
     <View style={styles.section}>
@@ -162,6 +184,7 @@ function CheerSection({
             isNew={
               newCheerIds ? newCheerIds.has(cheer.cheerId) : !cheer.isRead
             }
+            onPress={() => onPressCheer(cheer.cheerId)}
           />
         ))}
       </View>
