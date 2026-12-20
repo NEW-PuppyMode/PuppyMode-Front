@@ -71,10 +71,12 @@ const isFinishedReport = (
 // 목표 설정 스텝의 처음 값. 리포트 기준 달의 목표가 있으면 그 값으로 시작한다.
 // /goals의 monthlyGoalCount는 현재 달 목표라 쓰지 않는다. (types/models/puppy.ts)
 // 31번이던 목표를 30일인 달에 이어 쓰면 카운터 범위(이번 달 일수)를 넘으므로 맞춘다.
+// 목표 0번(금주)도 그대로 이어 쓴다. 그 달 목표가 없었으면(NO_GOAL) goal이 0으로 와도 기본값.
 const DEFAULT_GOAL = 10;
 const getInitialGoal = (report: ReportResultDTO | undefined) => {
-  const lastGoal = report?.goal;
-  if (!lastGoal || lastGoal < 1) return DEFAULT_GOAL;
+  if (!report || report.goalStatus === 'NO_GOAL') return DEFAULT_GOAL;
+  const lastGoal = report.goal;
+  if (typeof lastGoal !== 'number' || lastGoal < 0) return DEFAULT_GOAL;
   return Math.min(lastGoal, maxDaysInMonth);
 };
 

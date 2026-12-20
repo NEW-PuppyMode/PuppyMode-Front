@@ -24,7 +24,8 @@ type GoalCounterProps = {
 export function GoalCounter({
   value,
   onChange,
-  min = 1,
+  // 0번(이번 달 금주)도 목표로 세울 수 있다.
+  min = 0,
   max = maxDaysInMonth,
 }: GoalCounterProps) {
   return (
