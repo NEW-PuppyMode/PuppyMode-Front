@@ -6,6 +6,7 @@ import {
   ErrorView,
   LoadingView,
   RefreshableList,
+  usePullToRefresh,
 } from '@/components/page/friends/StateViews';
 import {
   useAcceptFriendRequestMutation,
@@ -49,13 +50,10 @@ export function FriendListTab({
 
   const isLoading = friendsQuery.isLoading || requestsQuery.isLoading;
   const isError = friendsQuery.isError || requestsQuery.isError;
-  const isRefreshing =
-    (friendsQuery.isRefetching || requestsQuery.isRefetching) && !isLoading;
-
-  const refetchAll = () => {
-    friendsQuery.refetch();
-    requestsQuery.refetch();
-  };
+  const refetchAll = () =>
+    Promise.all([friendsQuery.refetch(), requestsQuery.refetch()]);
+  const { refreshing: isRefreshing, onRefresh } =
+    usePullToRefresh(refetchAll);
 
   if (isLoading) return <LoadingView />;
 
@@ -74,13 +72,13 @@ export function FriendListTab({
         description='친구를 초대하고 서로 응원해봐요'
         action={{ label: '친구 초대하기', onPress: onPressInvite }}
         refreshing={isRefreshing}
-        onRefresh={refetchAll}
+        onRefresh={onRefresh}
       />
     );
   }
 
   return (
-    <RefreshableList refreshing={isRefreshing} onRefresh={refetchAll}>
+    <RefreshableList refreshing={isRefreshing} onRefresh={onRefresh}>
       {/* 받은 요청: 없으면 섹션과 구분선을 통째로 숨긴다. */}
       {requests.length > 0 && (
         <>

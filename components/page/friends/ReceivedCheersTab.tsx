@@ -5,6 +5,7 @@ import {
   ErrorView,
   LoadingView,
   RefreshableList,
+  usePullToRefresh,
 } from '@/components/page/friends/StateViews';
 import { useReadReceivedCheersMutation } from '@/hooks/mutations/useSocialMutation';
 import {
@@ -65,13 +66,10 @@ export function ReceivedCheersTab({ onPressInvite }: Props) {
   const hasFriends = (friendsQuery.data?.count ?? 0) > 0;
 
   const isLoading = cheersQuery.isLoading || friendsQuery.isLoading;
-  const isRefreshing =
-    (cheersQuery.isRefetching || friendsQuery.isRefetching) && !isLoading;
-
-  const refetchAll = () => {
-    cheersQuery.refetch();
-    friendsQuery.refetch();
-  };
+  const refetchAll = () =>
+    Promise.all([cheersQuery.refetch(), friendsQuery.refetch()]);
+  const { refreshing: isRefreshing, onRefresh } =
+    usePullToRefresh(refetchAll);
 
   if (isLoading) return <LoadingView />;
 
@@ -88,7 +86,7 @@ export function ReceivedCheersTab({ onPressInvite }: Props) {
         title='아직 받은 응원이 없어요'
         description='친구가 보낸 응원은 다음 날까지 보여요'
         refreshing={isRefreshing}
-        onRefresh={refetchAll}
+        onRefresh={onRefresh}
       />
     ) : (
       <EmptyState
@@ -97,13 +95,13 @@ export function ReceivedCheersTab({ onPressInvite }: Props) {
         description='친구를 초대하면 응원을 주고받을 수 있어요'
         action={{ label: '친구 초대하기', onPress: onPressInvite }}
         refreshing={isRefreshing}
-        onRefresh={refetchAll}
+        onRefresh={onRefresh}
       />
     );
   }
 
   return (
-    <RefreshableList refreshing={isRefreshing} onRefresh={refetchAll}>
+    <RefreshableList refreshing={isRefreshing} onRefresh={onRefresh}>
       <View style={styles.sections}>
         {SECTIONS.map((section) => {
           const items = cheers.filter((c) => c.expiresIn === section.expiresIn);

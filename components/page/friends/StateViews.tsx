@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -13,6 +13,24 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // 친구 화면의 두 탭(친구 목록·받은 응원)이 같이 쓰는 로딩·에러·빈 화면
+
+/**
+ * 새로고침 원은 손으로 당겼을 때만 보여준다.
+ * 탭에 들어올 때·읽음 처리 뒤 등 자동으로 다시 받아올 때도 원이 켜지면
+ * 순간 나타났다 사라져 깜빡여 보이므로, 자동 재요청은 화면에 표시하지 않는다.
+ */
+export function usePullToRefresh(refetch: () => Promise<unknown>) {
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+  return { refreshing, onRefresh };
+}
 
 export function LoadingView() {
   return (
