@@ -15,7 +15,12 @@ import {
 import { QUERY_KEYS } from '@/hooks/queries/queryKeys';
 import { useSocialSummaryQuery } from '@/hooks/queries/useSocialQuery';
 import type { Friend } from '@/types/models/social';
-import { isFriendsTabKey, subscribeFriendsTab } from '@/utils/pushLanding';
+import {
+  getPushHighlight,
+  isFriendsTabKey,
+  subscribeFriendsTab,
+  type PushHighlight,
+} from '@/utils/pushLanding';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -25,7 +30,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 // 친구 화면: 친구 목록 / 받은 응원 탭
 export default function FriendsScreen() {
   // 푸시 알림으로 들어오면 tab 파라미터로 열 탭이 정해진다. (utils/pushLanding.ts)
-  const params = useLocalSearchParams<{ tab?: string }>();
+  // type·senderId가 있으면 그 사람의 항목을 잠깐 강조한다.
+  const params = useLocalSearchParams<{
+    tab?: string;
+    type?: string;
+    senderId?: string;
+  }>();
   const [tab, setTab] = useState<FriendsTabKey>(
     isFriendsTabKey(params.tab) ? params.tab : 'friends',
   );
@@ -43,6 +53,17 @@ export default function FriendsScreen() {
   }, [queryClient]);
 
   const openedFromPush = isFriendsTabKey(params.tab);
+  // 마지막으로 푸시 알림을 눌러 들어온 시각. 받은 응원 탭은 이 시각 이후에 받은 목록으로
+  // 새 응원을 정하고 읽음 처리한다. 값이 바뀌면 탭을 새로 그려 이번 방문을 처음부터 다시 센다.
+  // (이미 받은 응원 탭을 보고 있었으면 읽음 처리를 다시 하지 않아 방금 온 응원이 안 읽음으로 남았다)
+  const [pushedAt, setPushedAt] = useState<number | null>(() =>
+    openedFromPush ? Date.now() : null,
+  );
+  // 푸시로 들어왔을 때 강조할 항목. 탭이 강조를 시작하면 비워서, 탭을 오가도 다시 강조하지 않는다.
+  const [highlight, setHighlight] = useState<PushHighlight | null>(() =>
+    openedFromPush ? getPushHighlight(params.type, params.senderId) : null,
+  );
+  const clearHighlight = useCallback(() => setHighlight(null), []);
   useEffect(() => {
     if (openedFromPush) refreshSocial();
     // 화면에 처음 들어올 때만 본다.
@@ -51,8 +72,10 @@ export default function FriendsScreen() {
   // 친구 화면을 보고 있는 중에 알림을 누르면 화면을 새로 쌓지 않고 탭만 바꾼다.
   useEffect(
     () =>
-      subscribeFriendsTab((nextTab) => {
+      subscribeFriendsTab((nextTab, nextHighlight) => {
         setTab(nextTab);
+        setPushedAt(Date.now());
+        setHighlight(nextHighlight);
         refreshSocial();
       }),
     [refreshSocial],
@@ -90,9 +113,18 @@ export default function FriendsScreen() {
             onPressRequest={(request) =>
               setProfileTarget({ kind: 'request', request })
             }
+            pushedAt={pushedAt}
+            highlight={highlight}
+            onHighlightStart={clearHighlight}
           />
         ) : (
-          <ReceivedCheersTab onPressInvite={openAddFriend} />
+          <ReceivedCheersTab
+            key={pushedAt ?? 'default'}
+            onPressInvite={openAddFriend}
+            pushedAt={pushedAt}
+            highlight={highlight}
+            onHighlightStart={clearHighlight}
+          />
         )}
       </View>
 

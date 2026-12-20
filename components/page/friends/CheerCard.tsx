@@ -1,19 +1,25 @@
 import StampReadImage from '@/assets/images/friends/stamp_read.png';
 import StampUnreadImage from '@/assets/images/friends/stamp_unread.png';
 import type { ReceivedCheer } from '@/types/models/social';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   cheer: ReceivedCheer;
   /** 이번에 탭에 들어올 때 안 읽은 응원이었는지. 초록 카드 + 빈 발바닥 우표로 보여준다. */
   isNew: boolean;
+  /** 새 응원 카드를 누르면 읽은 카드로 바꾼다. 이미 읽은 카드는 눌리지 않는다. */
+  onPress?: () => void;
 }
 
-export function CheerCard({ cheer, isNew }: Props) {
+export function CheerCard({ cheer, isNew, onPress }: Props) {
   return (
-    <View style={[styles.card, isNew && styles.cardNew]}>
+    <Pressable
+      onPress={onPress}
+      disabled={!isNew}
+      style={[styles.card, isNew && styles.cardNew]}
+    >
       <View style={styles.texts}>
-        <Text style={styles.message}>{cheer.message}</Text>
+        <Text style={styles.message}>“{cheer.message}”</Text>
         <Text style={styles.sender} numberOfLines={1}>
           {cheer.sender.username}
           <Text style={styles.senderSuffix}> 님이 보낸 응원</Text>
@@ -25,7 +31,7 @@ export function CheerCard({ cheer, isNew }: Props) {
         source={isNew ? StampUnreadImage : StampReadImage}
         style={styles.stamp}
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -37,9 +43,13 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
+    // 읽은 카드에도 배경색과 같은 테두리를 둔다. 새 카드만 테두리가 있으면
+    // 눌러서 읽음으로 바뀔 때 높이가 1px씩 줄어 카드가 들썩이고,
+    // Android에서는 테두리가 사라지면서 카드 안 내용이 통째로 안 보이는 문제가 있었다.
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
   },
   cardNew: {
-    borderWidth: 1,
     borderColor: '#CBF1D3',
     backgroundColor: '#F2FFF4',
   },

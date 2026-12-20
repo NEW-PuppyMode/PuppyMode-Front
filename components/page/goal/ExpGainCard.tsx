@@ -48,7 +48,7 @@ export function ExpGainCard({ before, after, puppyName }: ExpGainCardProps) {
   return (
     <View style={styles.card}>
       <ProgressCard
-        className='px-[18px] py-3 bg-transparent'
+        className='bg-transparent'
         level={shown.level}
         puppyName={puppyName}
         percent={shown.percent}
@@ -59,8 +59,12 @@ export function ExpGainCard({ before, after, puppyName }: ExpGainCardProps) {
 }
 
 const styles = StyleSheet.create({
+  // 여백은 ProgressCard의 className이 아니라 여기서 준다. (홈의 HomeStatusCard와 같은 구조)
+  // ProgressCard 바깥 View는 style도 함께 받아서, className으로 준 여백이 빠지는 일이 있었다.
   card: {
     width: 204,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
     borderRadius: 15,
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
     overflow: 'hidden',

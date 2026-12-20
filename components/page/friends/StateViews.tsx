@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { ScrollControl } from '@/components/page/friends/HighlightFlash';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -10,9 +11,28 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // 친구 화면의 두 탭(친구 목록·받은 응원)이 같이 쓰는 로딩·에러·빈 화면
+
+/**
+ * 새로고침 원은 손으로 당겼을 때만 보여준다.
+ * 탭에 들어올 때·읽음 처리 뒤 등 자동으로 다시 받아올 때도 원이 켜지면
+ * 순간 나타났다 사라져 깜빡여 보이므로, 자동 재요청은 화면에 표시하지 않는다.
+ */
+export function usePullToRefresh(refetch: () => Promise<unknown>) {
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+  return { refreshing, onRefresh };
+}
 
 export function LoadingView() {
   return (
@@ -92,28 +112,41 @@ export function EmptyState({
 export function RefreshableList({
   refreshing,
   onRefresh,
+  scrollControl,
   children,
 }: {
   refreshing: boolean;
   onRefresh: () => void;
+  /** 푸시로 들어온 항목까지 스크롤할 때 쓴다. (HighlightFlash.tsx의 useScrollIntoView) */
+  scrollControl?: ScrollControl;
   children: ReactNode;
 }) {
   // 화면이 아래쪽 안전 영역을 비워두지 않으므로(edges에 bottom 없음), 마지막 항목이
   // 내비게이션 바에 가리지 않게 목록 끝에 그만큼 여백을 더한다. (설정 화면과 같은 방식)
   const { bottom } = useSafeAreaInsets();
+  // 스크롤 속도를 정하려고 Reanimated ScrollView를 쓴다. 감싼 View는 보이는 영역을 재는 용도.
   return (
-    <ScrollView
-      contentContainerStyle={[styles.list, { paddingBottom: bottom + 40 }]}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    >
-      {children}
-    </ScrollView>
+    <View ref={scrollControl?.viewportRef} style={styles.viewport}>
+      <Reanimated.ScrollView
+        ref={scrollControl?.scrollRef}
+        onContentSizeChange={scrollControl?.onContentSizeChange}
+        contentContainerStyle={[styles.list, { paddingBottom: bottom + 40 }]}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        {children}
+      </Reanimated.ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // ScrollView 기본값(flexGrow·flexShrink 1)과 같게 해서 감싸기 전과 크기가 같다.
+  viewport: {
+    flexGrow: 1,
+    flexShrink: 1,
+  },
   list: {
     paddingHorizontal: 16,
     paddingTop: 28,
